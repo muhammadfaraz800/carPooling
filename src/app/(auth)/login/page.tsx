@@ -1,0 +1,121 @@
+'use client';
+
+import { useState } from 'react';
+import { signIn } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+
+export default function LoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+
+    try {
+      const result = await signIn('credentials', {
+        email: email.toLowerCase().trim(),
+        password,
+        redirect: false,
+      });
+
+      if (result?.error) {
+        setError(result.error);
+      } else {
+        router.push('/rides');
+        router.refresh();
+      }
+    } catch {
+      setError('Something went wrong. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="card" style={{ padding: '32px 24px' }}>
+      <h2 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '4px' }}>
+        Welcome back
+      </h2>
+      <p style={{ color: 'var(--muted-foreground)', fontSize: '14px', marginBottom: '24px' }}>
+        Log in to your UniRide account
+      </p>
+
+      {error && (
+        <div className="alert alert-error" style={{ marginBottom: '16px' }}>
+          <span>⚠️</span> {error}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div>
+          <label
+            htmlFor="login-email"
+            style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px', color: 'var(--muted-foreground)' }}
+          >
+            University Email
+          </label>
+          <input
+            id="login-email"
+            type="email"
+            placeholder="you@isbstudent.comsats.edu.pk"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            autoComplete="email"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="login-password"
+            style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px', color: 'var(--muted-foreground)' }}
+          >
+            Password
+          </label>
+          <input
+            id="login-password"
+            type="password"
+            placeholder="Enter your password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            autoComplete="current-password"
+          />
+        </div>
+
+        <button
+          type="submit"
+          className="btn btn-primary"
+          disabled={loading}
+          style={{ marginTop: '8px', width: '100%' }}
+        >
+          {loading ? <span className="spinner" /> : null}
+          {loading ? 'Logging in...' : 'Log In'}
+        </button>
+      </form>
+
+      <p
+        style={{
+          textAlign: 'center',
+          marginTop: '20px',
+          fontSize: '14px',
+          color: 'var(--muted-foreground)',
+        }}
+      >
+        Don&apos;t have an account?{' '}
+        <Link
+          href="/register"
+          style={{ color: 'var(--primary)', fontWeight: 600, textDecoration: 'none' }}
+        >
+          Sign Up
+        </Link>
+      </p>
+    </div>
+  );
+}
