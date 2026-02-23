@@ -12,22 +12,19 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const formatRegNumber = (newVal: string, currentVal: string) => {
-    let cleanVal = newVal.toUpperCase();
-    // Handle backspace on auto-inserted hyphens
-    if (currentVal.endsWith('-') && cleanVal === currentVal.slice(0, -1)) {
-      cleanVal = cleanVal.slice(0, -1);
+  const formatRegNumber = (val: string) => {
+    // If they explicitly typed a hyphen at exactly the right position, keep it.
+    if (val.endsWith('-') && (val.length === 5 || val.length === 9)) {
+      return val.toUpperCase();
     }
-    cleanVal = cleanVal.replace(/[^A-Z0-9]/g, '');
     
-    let formatted = cleanVal;
-    if (cleanVal.length > 4) {
-      formatted = cleanVal.slice(0, 4) + '-' + cleanVal.slice(4);
+    let cleaned = val.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+    let mask = '';
+    for (let i = 0; i < cleaned.length; i++) {
+      if (i === 4 || i === 7) mask += '-';
+      mask += cleaned[i];
     }
-    if (cleanVal.length > 7) {
-      formatted = cleanVal.slice(0, 4) + '-' + cleanVal.slice(4, 7) + '-' + cleanVal.slice(7, 10);
-    }
-    return formatted;
+    return mask;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -84,7 +81,7 @@ export default function LoginPage() {
               type="text"
               placeholder="FA23-BSC-001"
               value={regNumber}
-              onChange={(e) => setRegNumber(formatRegNumber(e.target.value, regNumber))}
+              onChange={(e) => setRegNumber(formatRegNumber(e.target.value))}
               required
               maxLength={12}
               autoComplete="username"

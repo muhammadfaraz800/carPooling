@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { connectDB } from '@/lib/db';
 import User from '@/models/User';
-import { isAllowedEmailDomain, getEmailDomainError } from '@/lib/email-domains';
+import { isAllowedEmailDomain, getEmailDomainError, isValidRegistrationNumber } from '@/lib/email-domains';
 import { sendEmail, generateOTP } from '@/lib/email';
 import type { ApiResponse } from '@/types';
 
@@ -24,6 +24,14 @@ export async function POST(req: NextRequest) {
     if (!isAllowedEmailDomain(normalizedEmail)) {
       return NextResponse.json<ApiResponse>(
         { success: false, error: getEmailDomainError() },
+        { status: 400 }
+      );
+    }
+
+    // Validate registration number format
+    if (!isValidRegistrationNumber(normalizedEmail)) {
+      return NextResponse.json<ApiResponse>(
+        { success: false, error: 'Registration number must be in format like SP24-BCT-025' },
         { status: 400 }
       );
     }

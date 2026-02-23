@@ -3,7 +3,7 @@ import Credentials from 'next-auth/providers/credentials';
 import bcrypt from 'bcryptjs';
 import { connectDB } from '@/lib/db';
 import User from '@/models/User';
-import { isAllowedEmailDomain } from '@/lib/email-domains';
+import { isAllowedEmailDomain, isValidRegistrationNumber } from '@/lib/email-domains';
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
@@ -24,6 +24,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         // Validate email domain
         if (!isAllowedEmailDomain(email)) {
           throw new Error('Only university emails are allowed');
+        }
+
+        // Validate registration number format
+        if (!isValidRegistrationNumber(email)) {
+          throw new Error('Registration number must be in format like SP24-BCT-025');
         }
 
         await connectDB();
