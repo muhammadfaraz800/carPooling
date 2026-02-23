@@ -55,6 +55,7 @@ next-env.d.ts
 # ---------- GSD Internal (not for repo) ----------
 # .gsd/ is committed — it's project documentation
 # .agent/ is committed — it's the GSD workflow framework
+.agent/
 
 # ---------- Gemini AI Config (local only) ----------
 .gemini/

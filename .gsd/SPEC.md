@@ -91,3 +91,5 @@ Driver Benefit = Base Cost - (Per Passenger Cost × Number of Passengers)
 - [ ] SOS button shares immediate location of all ride participants to admin
 - [ ] App is fully functional on mobile browsers (responsive, touch-friendly)
 - [ ] Admin can configure fuel price and maintenance rate
+
+If you need any app to be installed use winget in terminal.

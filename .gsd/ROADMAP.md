@@ -6,8 +6,8 @@
 ## Must-Haves (from SPEC)
 - [ ] University email authentication (COMSATS ISB)
 - [ ] Driver ride posting with route, time, seats
-- [ ] Passenger ride search with smart route matching (±10%)
-- [ ] Transparent cost calculation with admin-configurable fuel price
+- [ ] Passenger ride search with smart route matching (+10% if driver's destnation is 5KM then he can accept rides upto 5KM+10%)
+- [ ] Transparent cost calculation with admin-configurable fuel price. Ask review/rating after ride.
 - [ ] Real-time location sharing (matched participants)
 - [ ] Anti-fraud location tracking to company
 - [ ] SOS emergency button
