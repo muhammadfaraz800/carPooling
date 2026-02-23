@@ -1,119 +1,137 @@
-import Link from 'next/link';
+"use client";
 
-export default function HomePage() {
+import Link from "next/link";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { ArrowRight, ShieldCheck, Map, CreditCard, Car } from "lucide-react";
+
+export default function LandingPage() {
+  const { scrollYProgress } = useScroll();
+  const y = useTransform(scrollYProgress, [0, 1], ["0%", "50%"]);
+
   return (
-    <div
-      style={{
-        minHeight: '100dvh',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '24px',
-        position: 'relative',
-        overflow: 'hidden',
-      }}
-    >
-      {/* Background gradient orbs */}
-      <div
-        style={{
-          position: 'absolute',
-          top: '-20%',
-          left: '-10%',
-          width: '500px',
-          height: '500px',
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(34,197,94,0.08) 0%, transparent 70%)',
-          filter: 'blur(60px)',
-          pointerEvents: 'none',
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          bottom: '-20%',
-          right: '-10%',
-          width: '400px',
-          height: '400px',
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(14,165,233,0.06) 0%, transparent 70%)',
-          filter: 'blur(60px)',
-          pointerEvents: 'none',
-        }}
-      />
-
-      <div className="fade-in" style={{ textAlign: 'center', maxWidth: '480px', zIndex: 1 }}>
-        {/* Logo */}
-        <div style={{ fontSize: '64px', marginBottom: '8px' }}>🚗</div>
-        <h1
-          style={{
-            fontSize: '48px',
-            fontWeight: 800,
-            letterSpacing: '-2px',
-            marginBottom: '8px',
-          }}
-        >
-          <span className="gradient-text">UniRide</span>
-        </h1>
-        <p
-          style={{
-            fontSize: '18px',
-            color: 'var(--muted-foreground)',
-            marginBottom: '48px',
-            lineHeight: 1.6,
-          }}
-        >
-          Fair-cost carpooling for university students.
-          <br />
-          Share rides. Split fuel. Travel safe.
-        </p>
-
-        {/* CTA Buttons */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <Link
-            href="/register"
-            className="btn btn-primary glow"
-            style={{
-              fontSize: '17px',
-              padding: '16px 32px',
-            }}
-          >
-            Get Started — It&apos;s Free
-          </Link>
-          <Link
-            href="/login"
-            className="btn btn-ghost"
-            style={{
-              fontSize: '15px',
-              padding: '14px 32px',
-            }}
-          >
-            Already have an account? Log In
+    <div className="bg-background min-h-screen text-foreground selection:bg-primary selection:text-primary-foreground overflow-hidden">
+      
+      {/* Navbar */}
+      <nav className="fixed top-0 w-full z-50 mix-blend-difference text-white p-6 md:p-10 flex justify-between items-center">
+        <div className="text-2xl font-extrabold tracking-tighter flex items-center gap-2">
+          <Car className="w-6 h-6" />
+          UniRide<span className="text-success-foreground">.</span>
+        </div>
+        <div className="flex gap-4 items-center">
+          <Link href="/login" className="hidden md:block font-bold text-sm hover:opacity-70 transition-opacity">Log In</Link>
+          <Link href="/register" className="bg-white text-black px-6 py-2.5 rounded-full font-bold text-sm hover:scale-105 transition-transform">
+            Get Started
           </Link>
         </div>
+      </nav>
 
-        {/* Trust badges */}
-        <div
-          style={{
-            marginTop: '64px',
-            display: 'flex',
-            justifyContent: 'center',
-            gap: '32px',
-            color: 'var(--muted)',
-            fontSize: '13px',
-          }}
+      {/* Hero Section */}
+      <section className="relative min-h-[90vh] md:min-h-screen flex flex-col items-center justify-center text-center px-4 pt-24 pb-12">
+        <motion.div 
+          style={{ y }}
+          className="absolute inset-0 z-0 select-none pointer-events-none opacity-[0.03] flex items-center justify-center"
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span>🎓</span> University Only
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span>💰</span> Fair Costs
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span>📍</span> Live Tracking
-          </div>
+          <h1 className="text-[20vw] font-black tracking-tighter w-full whitespace-nowrap">UNIRIDE</h1>
+        </motion.div>
+
+        <div className="relative z-10 max-w-4xl mx-auto flex flex-col items-center">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-surface mb-8 md:mb-12 shadow-sm"
+          >
+            <span className="w-2 h-2 rounded-full bg-success-foreground animate-pulse" />
+            <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">University Exclusive</span>
+          </motion.div>
+
+          <motion.h1 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+            className="text-6xl md:text-8xl lg:text-[110px] font-black tracking-tighter leading-[0.9] mb-8"
+          >
+            Student<br />
+            Commute.<br />
+            <span className="text-muted-foreground/30">Redefined.</span>
+          </motion.h1>
+
+          <motion.p 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="text-xl md:text-2xl text-muted-foreground font-medium max-w-2xl mb-12"
+          >
+            The fastest, safest, and most affordable way to travel to campus. Match with peers, split the fuel, skip the wait.
+          </motion.p>
+
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto"
+          >
+            <Link href="/register" className="tap-snappy group bg-primary text-primary-foreground px-8 py-5 rounded-2xl font-bold text-lg flex items-center justify-center gap-3 hover:opacity-90 transition-opacity">
+              Join the Network
+              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            </Link>
+            <Link href="#how-it-works" className="tap-snappy bg-surface border-2 border-border text-foreground px-8 py-5 rounded-2xl font-bold text-lg flex items-center justify-center hover:bg-border/50 transition-colors">
+              How it works
+            </Link>
+          </motion.div>
         </div>
-      </div>
+      </section>
+
+      {/* Feature Grid */}
+      <section id="how-it-works" className="py-24 md:py-32 px-6 lg:px-12 max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+          
+          {[
+            {
+              icon: ShieldCheck,
+              title: "Verified Students Only",
+              description: "Every user must verify their identity using an official university email address. No strangers, just peers."
+            },
+            {
+              icon: Map,
+              title: "Smart Route Matching",
+              description: "Our algorithm finds drivers and passengers heading exactly the same way to minimize detours and save time."
+            },
+            {
+              icon: CreditCard,
+              title: "Fair Cost Splitting",
+              description: "Fares are automatically calculated based on exact distance and live fuel prices. No haggling, ever."
+            }
+          ].map((feature, i) => (
+            <motion.div 
+              key={i}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{ duration: 0.5, delay: i * 0.1 }}
+              className="bg-surface border border-border rounded-3xl p-8 hover:shadow-ambient transition-shadow"
+            >
+              <div className="w-14 h-14 bg-background rounded-2xl flex items-center justify-center mb-6 shadow-sm border border-border">
+                <feature.icon className="w-7 h-7 text-primary" />
+              </div>
+              <h3 className="text-2xl font-bold tracking-tight mb-4">{feature.title}</h3>
+              <p className="text-muted-foreground font-medium leading-relaxed">
+                {feature.description}
+              </p>
+            </motion.div>
+          ))}
+
+        </div>
+      </section>
+
+      {/* Footer CTA */}
+      <section className="py-24 md:py-32 px-6 flex flex-col items-center text-center border-t border-border bg-surface">
+        <h2 className="text-4xl md:text-6xl font-black tracking-tighter mb-8">Ready to ride?</h2>
+        <Link href="/register" className="tap-snappy bg-primary text-primary-foreground px-10 py-5 rounded-full font-bold text-lg hover:scale-105 transition-transform shadow-xl">
+          Create Free Account
+        </Link>
+      </section>
+
     </div>
   );
 }

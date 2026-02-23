@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Offer a Ride | UniRide</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#000000",
+              "secondary": "#5e5e5e",
+              "surface-container-low": "#f3f3f3",
+              "tertiary-container": "#747575",
+              "primary-container": "#3b3b3b",
+              "on-surface": "#1a1c1c",
+              "on-primary-container": "#ffffff",
+              "surface-variant": "#e2e2e2",
+              "tertiary": "#3a3c3c",
+              "secondary-fixed": "#c8c6c6",
+              "on-error-container": "#410002",
+              "primary-fixed": "#5e5e5e",
+              "surface": "#f9f9f9",
+              "on-secondary-fixed-variant": "#3b3b3b",
+              "surface-container": "#eeeeee",
+              "tertiary-fixed-dim": "#464747",
+              "on-secondary-container": "#1b1c1c",
+              "surface-container-lowest": "#ffffff",
+              "inverse-primary": "#c6c6c6",
+              "surface-container-highest": "#e2e2e2",
+              "surface-bright": "#f9f9f9",
+              "surface-tint": "#5e5e5e",
+              "on-secondary-fixed": "#1b1c1c",
+              "on-tertiary-fixed": "#ffffff",
+              "on-tertiary-container": "#ffffff",
+              "on-primary-fixed": "#ffffff",
+              "surface-dim": "#dadada",
+              "inverse-on-surface": "#f1f1f1",
+              "error-container": "#ffdad6",
+              "outline": "#777777",
+              "on-primary": "#e2e2e2",
+              "secondary-fixed-dim": "#acabab",
+              "on-error": "#ffffff",
+              "on-tertiary-fixed-variant": "#e3e2e2",
+              "outline-variant": "#c6c6c6",
+              "on-primary-fixed-variant": "#e2e2e2",
+              "secondary-container": "#d6d4d4",
+              "on-surface-variant": "#474747",
+              "surface-container-high": "#e8e8e8",
+              "inverse-surface": "#2f3131",
+              "on-tertiary": "#e3e2e2",
+              "primary-fixed-dim": "#474747",
+              "error": "#ba1a1a",
+              "on-secondary": "#ffffff",
+              "background": "#f9f9f9",
+              "tertiary-fixed": "#5e5e5f",
+              "on-background": "#1a1c1c"
+            },
+            fontFamily: {
+              "headline": ["Inter"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Inter', sans-serif; }
+        .tap-highlight-none { -webkit-tap-highlight-color: transparent; }
+        .no-line-rule { border: none !important; }
+        .tonal-shift-only { background-color: #000000; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface antialiased min-h-screen pb-24">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full flex justify-between items-center px-6 h-16 bg-black dark:bg-black text-white dark:text-white z-50 no-line-rule">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined cursor-pointer">menu</span>
+<h1 class="text-xl font-black tracking-tighter text-white uppercase">UniRide</h1>
+</div>
+<nav class="hidden md:flex gap-8 items-center">
+<a class="text-zinc-400 font-inter tracking-tighter text-sm font-bold uppercase hover:bg-zinc-800 transition-colors px-3 py-2 rounded" href="#">Dashboard</a>
+<a class="text-zinc-400 font-inter tracking-tighter text-sm font-bold uppercase hover:bg-zinc-800 transition-colors px-3 py-2 rounded" href="#">Find</a>
+<a class="text-white font-bold font-inter tracking-tighter text-sm font-bold uppercase hover:bg-zinc-800 transition-colors px-3 py-2 rounded" href="#">Offer</a>
+<a class="text-zinc-400 font-inter tracking-tighter text-sm font-bold uppercase hover:bg-zinc-800 transition-colors px-3 py-2 rounded" href="#">My Rides</a>
+<a class="text-zinc-400 font-inter tracking-tighter text-sm font-bold uppercase hover:bg-zinc-800 transition-colors px-3 py-2 rounded" href="#">Profile</a>
+</nav>
+<div class="w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="close-up portrait of a young professional student with friendly expression in soft studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDqRE-hGko5PuXuZSyZ0TTUhfuJH6wpOcKTKxHlksSJwGCnhAzKqQDw8vo4AfrT2yhpKwrLgoaRMIm6yab6iK8uULlZQjs96UUxVp2enFf7yXW5en6fcfdM4TaZjBg97MkN_olshuzhh_5VI4KGZGPWkgAS9yj2jYdn8209lFWKS2n1oFg6D8ruicgcu5EIirra9_KKh9wAM0B7LmDvKuRIxur0UU2s7Ec_RwcnULVxGJgmehLmN2r7aEZJdlHGzyMoJIdj-RsSb3A"/>
+</div>
+</header>
+<main class="pt-24 px-4 max-w-2xl mx-auto">
+<!-- Page Title Editorial -->
+<div class="mb-12">
+<span class="text-[0.6875rem] font-bold tracking-widest uppercase text-secondary mb-2 block">Driver Flow</span>
+<h2 class="text-[3.5rem] font-black leading-tight tracking-tighter text-primary">Offer a Ride</h2>
+<p class="text-on-surface-variant text-sm mt-4 max-w-md leading-relaxed">Share your journey, split the costs, and build the community. Your verified student status ensures a safe trip for everyone.</p>
+</div>
+<!-- Form Card -->
+<div class="bg-surface-container-lowest rounded-xl p-8 md:p-12 mb-12">
+<form class="space-y-16">
+<!-- Route Details -->
+<section class="space-y-8">
+<div class="flex items-center gap-4">
+<span class="text-xs font-black uppercase tracking-widest text-primary">01</span>
+<h3 class="text-xl font-bold tracking-tight">Route Details</h3>
+</div>
+<div class="relative space-y-4">
+<div class="flex flex-col gap-2">
+<label class="text-[0.6875rem] font-bold tracking-widest uppercase text-secondary">Departure Point</label>
+<div class="flex items-center bg-surface-container-low px-4 py-4 rounded-lg focus-within:ring-2 ring-primary transition-all">
+<span class="material-symbols-outlined text-secondary mr-3">location_on</span>
+<input class="bg-transparent border-none focus:ring-0 w-full text-primary font-medium placeholder-zinc-400" placeholder="Campus North Entrance" type="text"/>
+</div>
+</div>
+<!-- Path Indicator Visual -->
+<div class="absolute left-6 top-[4.5rem] w-[2px] h-8 bg-primary"></div>
+<div class="flex flex-col gap-2 pt-4">
+<label class="text-[0.6875rem] font-bold tracking-widest uppercase text-secondary">Destination</label>
+<div class="flex items-center bg-surface-container-low px-4 py-4 rounded-lg focus-within:ring-2 ring-primary transition-all">
+<span class="material-symbols-outlined text-secondary mr-3">flag</span>
+<input class="bg-transparent border-none focus:ring-0 w-full text-primary font-medium placeholder-zinc-400" placeholder="Downtown Tech Hub" type="text"/>
+</div>
+</div>
+</div>
+</section>
+<!-- Date and Time -->
+<section class="space-y-8">
+<div class="flex items-center gap-4">
+<span class="text-xs font-black uppercase tracking-widest text-primary">02</span>
+<h3 class="text-xl font-bold tracking-tight">Schedule</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="flex flex-col gap-2">
+<label class="text-[0.6875rem] font-bold tracking-widest uppercase text-secondary">Date</label>
+<input class="bg-surface-container-low border-none rounded-lg px-4 py-4 text-primary font-medium focus:ring-2 ring-primary" type="date"/>
+</div>
+<div class="flex flex-col gap-2">
+<label class="text-[0.6875rem] font-bold tracking-widest uppercase text-secondary">Time</label>
+<input class="bg-surface-container-low border-none rounded-lg px-4 py-4 text-primary font-medium focus:ring-2 ring-primary" type="time"/>
+</div>
+</div>
+</section>
+<!-- Seats and Vehicle -->
+<section class="space-y-8">
+<div class="flex items-center gap-4">
+<span class="text-xs font-black uppercase tracking-widest text-primary">03</span>
+<h3 class="text-xl font-bold tracking-tight">Seats &amp; Vehicle</h3>
+</div>
+<div class="flex items-center justify-between bg-surface-container-low p-6 rounded-xl">
+<div>
+<p class="font-bold text-primary">Available Seats</p>
+<p class="text-xs text-secondary uppercase font-bold tracking-wider">Excluding Driver</p>
+</div>
+<div class="flex items-center gap-6">
+<button class="w-10 h-10 rounded-full border-2 border-primary flex items-center justify-center hover:bg-primary hover:text-white transition-colors" type="button">
+<span class="material-symbols-outlined">remove</span>
+</button>
+<span class="text-2xl font-black">3</span>
+<button class="w-10 h-10 rounded-full border-2 border-primary flex items-center justify-center hover:bg-primary hover:text-white transition-colors" type="button">
+<span class="material-symbols-outlined">add</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Fare Display (Auto-calculated) -->
+<section class="space-y-8">
+<div class="flex items-center gap-4">
+<span class="text-xs font-black uppercase tracking-widest text-primary">04</span>
+<h3 class="text-xl font-bold tracking-tight">Fare Estimation</h3>
+</div>
+<div class="bg-black text-white p-8 rounded-xl flex items-end justify-between overflow-hidden relative">
+<!-- Microscopic texture background -->
+<div class="absolute inset-0 opacity-10" style="background-image: linear-gradient(45deg, #000 25%, #3b3b3b 50%, #000 75%);"></div>
+<div class="relative z-10">
+<p class="text-[0.6875rem] font-bold tracking-[0.2em] uppercase text-zinc-400 mb-2">Per Passenger</p>
+<p class="text-5xl font-black tracking-tighter">₹85</p>
+</div>
+<div class="relative z-10 text-right">
+<p class="text-[0.6875rem] font-bold tracking-[0.1em] uppercase text-zinc-400 mb-1">Standard Rate</p>
+<p class="text-xs text-zinc-500 max-w-[120px]">Auto-calculated based on distance and fuel.</p>
+</div>
+</div>
+</section>
+<!-- Preferences -->
+<section class="space-y-8">
+<div class="flex items-center gap-4">
+<span class="text-xs font-black uppercase tracking-widest text-primary">05</span>
+<h3 class="text-xl font-bold tracking-tight">Preferences</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<label class="flex items-center justify-between p-4 bg-surface-container-low rounded-lg cursor-pointer hover:bg-surface-container-high transition-colors group">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary" data-weight="fill">music_note</span>
+<span class="text-sm font-bold">Music</span>
+</div>
+<input checked="" class="rounded-sm border-2 border-primary text-primary focus:ring-primary w-5 h-5" type="checkbox"/>
+</label>
+<label class="flex items-center justify-between p-4 bg-surface-container-low rounded-lg cursor-pointer hover:bg-surface-container-high transition-colors group">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">pets</span>
+<span class="text-sm font-bold">Pets</span>
+</div>
+<input class="rounded-sm border-2 border-primary text-primary focus:ring-primary w-5 h-5" type="checkbox"/>
+</label>
+<label class="flex items-center justify-between p-4 bg-surface-container-low rounded-lg cursor-pointer hover:bg-surface-container-high transition-colors group">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">work</span>
+<span class="text-sm font-bold">Luggage</span>
+</div>
+<input checked="" class="rounded-sm border-2 border-primary text-primary focus:ring-primary w-5 h-5" type="checkbox"/>
+</label>
+</div>
+</section>
+<div class="pt-8">
+<button class="w-full bg-black text-white py-6 rounded-lg font-black uppercase tracking-[0.2em] text-sm hover:bg-primary-container transition-all active:scale-[0.98] duration-150" type="submit">
+                        Post Ride
+                    </button>
+<p class="text-center text-[0.6875rem] text-secondary mt-6 uppercase font-bold tracking-widest">By posting, you agree to our community safety guidelines.</p>
+</div>
+</form>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center h-20 px-2 pb-safe bg-white dark:bg-zinc-950 border-t border-zinc-200 dark:border-zinc-800 z-50 shadow-[0_-10px_30px_rgba(0,0,0,0.03)] md:hidden">
+<a class="flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-600 tap-highlight-none transition-all duration-300 ease-in-out hover:text-black dark:hover:text-white" href="#">
+<span class="material-symbols-outlined">grid_view</span>
+<span class="font-inter text-[10px] font-bold tracking-widest uppercase mt-1">Dashboard</span>
+</a>
+<a class="flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-600 tap-highlight-none transition-all duration-300 ease-in-out hover:text-black dark:hover:text-white" href="#">
+<span class="material-symbols-outlined">search</span>
+<span class="font-inter text-[10px] font-bold tracking-widest uppercase mt-1">Find</span>
+</a>
+<a class="flex flex-col items-center justify-center text-black dark:text-white font-black scale-110 tap-highlight-none transition-all duration-300 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">add_circle</span>
+<span class="font-inter text-[10px] font-bold tracking-widest uppercase mt-1">Offer</span>
+</a>
+<a class="flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-600 tap-highlight-none transition-all duration-300 ease-in-out hover:text-black dark:hover:text-white" href="#">
+<span class="material-symbols-outlined">directions_car</span>
+<span class="font-inter text-[10px] font-bold tracking-widest uppercase mt-1">My Rides</span>
+</a>
+<a class="flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-600 tap-highlight-none transition-all duration-300 ease-in-out hover:text-black dark:hover:text-white" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-inter text-[10px] font-bold tracking-widest uppercase mt-1">Profile</span>
+</a>
+</nav>
+</body></html>

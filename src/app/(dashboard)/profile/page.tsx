@@ -1,82 +1,69 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useSession } from 'next-auth/react';
+import { useState, useEffect } from "react";
+import { useSession } from "next-auth/react";
+import { motion, AnimatePresence } from "framer-motion";
+import { User, ShieldCheck, Car, LogOut, Loader2, Save, X, Edit2 } from "lucide-react";
 
 interface VehicleForm {
-  make: string;
-  model: string;
-  year: string;
-  color: string;
-  licensePlate: string;
-  fuelType: string;
-  avgKmPerLiter: string;
-  seats: string;
+  make: string; model: string; year: string; color: string;
+  licensePlate: string; fuelType: string; avgKmPerLiter: string; seats: string;
 }
 
 export default function ProfilePage() {
   const { data: session } = useSession();
   const [editing, setEditing] = useState(false);
-  const [profileForm, setProfileForm] = useState({ name: '', phone: '' });
+  const [profileForm, setProfileForm] = useState({ name: "", phone: "" });
   const [vehicleForm, setVehicleForm] = useState<VehicleForm>({
-    make: '', model: '', year: '', color: '',
-    licensePlate: '', fuelType: 'petrol', avgKmPerLiter: '', seats: '',
+    make: "", model: "", year: "", color: "",
+    licensePlate: "", fuelType: "petrol", avgKmPerLiter: "", seats: "",
   });
   const [vehicle, setVehicle] = useState<VehicleForm | null>(null);
   const [showVehicle, setShowVehicle] = useState(false);
-  const [message, setMessage] = useState({ type: '', text: '' });
+  const [message, setMessage] = useState({ type: "", text: "" });
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    fetchProfile();
-  }, []);
+  useEffect(() => { fetchProfile(); }, []);
 
   const fetchProfile = async () => {
     try {
-      const res = await fetch('/api/users');
+      const res = await fetch("/api/users");
       const data = await res.json();
       if (data.success) {
         setProfileForm({ name: data.data.user.name, phone: data.data.user.phone });
         if (data.data.vehicle) {
           setVehicle(data.data.vehicle);
           setVehicleForm({
-            make: data.data.vehicle.make || '',
-            model: data.data.vehicle.model || '',
-            year: data.data.vehicle.year?.toString() || '',
-            color: data.data.vehicle.color || '',
-            licensePlate: data.data.vehicle.licensePlate || '',
-            fuelType: data.data.vehicle.fuelType || 'petrol',
-            avgKmPerLiter: data.data.vehicle.avgKmPerLiter?.toString() || '',
-            seats: data.data.vehicle.seats?.toString() || '',
+            make: data.data.vehicle.make || "", model: data.data.vehicle.model || "",
+            year: data.data.vehicle.year?.toString() || "", color: data.data.vehicle.color || "",
+            licensePlate: data.data.vehicle.licensePlate || "", fuelType: data.data.vehicle.fuelType || "petrol",
+            avgKmPerLiter: data.data.vehicle.avgKmPerLiter?.toString() || "", seats: data.data.vehicle.seats?.toString() || "",
           });
         }
       }
-    } catch {
-      console.error('Failed to fetch profile');
-    }
+    } catch { }
   };
 
   const handleProfileUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await fetch('/api/users', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/users", {
+        method: "PUT", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(profileForm),
       });
       const data = await res.json();
       if (data.success) {
-        setMessage({ type: 'success', text: 'Profile updated!' });
+        setMessage({ type: "success", text: "Profile updated successfully." });
         setEditing(false);
       } else {
-        setMessage({ type: 'error', text: data.error });
+        setMessage({ type: "error", text: data.error });
       }
     } catch {
-      setMessage({ type: 'error', text: 'Failed to update profile' });
+      setMessage({ type: "error", text: "Failed to update profile." });
     } finally {
       setLoading(false);
-      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+      setTimeout(() => setMessage({ type: "", text: "" }), 3000);
     }
   };
 
@@ -84,214 +71,244 @@ export default function ProfilePage() {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await fetch('/api/users/vehicle', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/users/vehicle", {
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...vehicleForm,
-          year: parseInt(vehicleForm.year),
-          avgKmPerLiter: parseFloat(vehicleForm.avgKmPerLiter),
-          seats: parseInt(vehicleForm.seats),
+          year: parseInt(vehicleForm.year), avgKmPerLiter: parseFloat(vehicleForm.avgKmPerLiter), seats: parseInt(vehicleForm.seats),
         }),
       });
       const data = await res.json();
       if (data.success) {
-        setMessage({ type: 'success', text: 'Vehicle saved! You are now a driver.' });
+        setMessage({ type: "success", text: "Vehicle saved! You are now a driver." });
         setVehicle(data.data.vehicle);
         setShowVehicle(false);
       } else {
-        setMessage({ type: 'error', text: data.error });
+        setMessage({ type: "error", text: data.error });
       }
     } catch {
-      setMessage({ type: 'error', text: 'Failed to save vehicle' });
+      setMessage({ type: "error", text: "Failed to save vehicle." });
     } finally {
       setLoading(false);
-      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+      setTimeout(() => setMessage({ type: "", text: "" }), 3000);
     }
   };
 
-  const userRole = (session?.user as { role?: string })?.role || 'passenger';
+  const userRole = (session?.user as { role?: string })?.role || "passenger";
+  const userInitials = profileForm.name ? profileForm.name.charAt(0).toUpperCase() : "?";
 
   return (
-    <div className="page-container fade-in">
-      <h1 style={{ fontSize: '28px', fontWeight: 800, marginBottom: '24px', letterSpacing: '-1px' }}>
-        Profile
-      </h1>
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="p-6 md:p-12 max-w-4xl mx-auto">
+      
+      <header className="mb-10">
+        <h1 className="text-4xl lg:text-5xl font-extrabold tracking-tight mb-3">Profile</h1>
+        <p className="text-muted-foreground font-medium text-lg">Manage your personal information and vehicle details.</p>
+      </header>
 
-      {message.text && (
-        <div className={`alert alert-${message.type}`} style={{ marginBottom: '16px' }}>
-          <span>{message.type === 'success' ? '✅' : '⚠️'}</span> {message.text}
-        </div>
-      )}
-
-      {/* Profile Card */}
-      <div className="card" style={{ marginBottom: '16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '20px' }}>
-          <div
-            style={{
-              width: '56px', height: '56px', borderRadius: '50%',
-              background: 'linear-gradient(135deg, var(--primary), var(--secondary))',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: '24px', fontWeight: 700, color: '#000',
-            }}
-          >
-            {profileForm.name?.charAt(0)?.toUpperCase() || '?'}
-          </div>
-          <div>
-            <h2 style={{ fontSize: '18px', fontWeight: 700 }}>{profileForm.name}</h2>
-            <p style={{ color: 'var(--muted-foreground)', fontSize: '14px' }}>
-              {session?.user?.email}
-            </p>
-            <span
-              style={{
-                display: 'inline-block',
-                marginTop: '4px',
-                padding: '2px 10px',
-                borderRadius: '20px',
-                fontSize: '12px',
-                fontWeight: 600,
-                background: userRole === 'driver' ? 'var(--primary-glow)' : 'rgba(14,165,233,0.1)',
-                color: userRole === 'driver' ? 'var(--primary)' : 'var(--secondary)',
-                border: `1px solid ${userRole === 'driver' ? 'rgba(34,197,94,0.3)' : 'rgba(14,165,233,0.3)'}`,
-              }}
-            >
-              {userRole === 'driver' ? '🚗 Driver' : '🧑‍🎓 Passenger'}
-            </span>
-          </div>
-        </div>
-
-        {editing ? (
-          <form onSubmit={handleProfileUpdate} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <div>
-              <label htmlFor="profile-name" style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px', color: 'var(--muted-foreground)' }}>Name</label>
-              <input id="profile-name" value={profileForm.name} onChange={(e) => setProfileForm((p) => ({ ...p, name: e.target.value }))} />
+      <AnimatePresence>
+        {message.text && (
+          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="mb-8">
+            <div className={`p-4 rounded-xl font-medium text-sm border ${message.type === "success" ? "bg-success text-success-foreground border-success-foreground/20" : "bg-destructive text-destructive-foreground border-destructive-foreground/20"}`}>
+              {message.text}
             </div>
-            <div>
-              <label htmlFor="profile-phone" style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px', color: 'var(--muted-foreground)' }}>Phone</label>
-              <input id="profile-phone" type="tel" maxLength={11} value={profileForm.phone} onChange={(e) => setProfileForm((p) => ({ ...p, phone: e.target.value.replace(/\D/g, '').slice(0, 11) }))} />
-            </div>
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <button type="submit" className="btn btn-primary" disabled={loading} style={{ flex: 1 }}>
-                {loading ? 'Saving...' : 'Save'}
-              </button>
-              <button type="button" className="btn btn-ghost" onClick={() => setEditing(false)} style={{ flex: 1 }}>Cancel</button>
-            </div>
-          </form>
-        ) : (
-          <>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--border)' }}>
-                <span style={{ color: 'var(--muted-foreground)', fontSize: '14px' }}>Phone</span>
-                <span style={{ fontSize: '14px', fontWeight: 500 }}>{profileForm.phone}</span>
-              </div>
-            </div>
-            <button className="btn btn-ghost" onClick={() => setEditing(true)} style={{ width: '100%' }}>Edit Profile</button>
-          </>
+          </motion.div>
         )}
+      </AnimatePresence>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        {/* Profile Card */}
+        <div className="lg:col-span-5 flex flex-col gap-8">
+          <div className="bg-surface rounded-3xl p-8 shadow-ambient border border-border/40 relative overflow-hidden">
+            {/* Ambient Background decoration */}
+            <div className="absolute top-0 right-0 w-32 h-32 bg-background rounded-bl-[100px] -z-0 opacity-50" />
+            
+            <div className="relative z-10">
+              <div className="flex items-start gap-4 mb-8">
+                <div className="w-20 h-20 rounded-[24px] bg-primary text-primary-foreground flex items-center justify-center text-3xl font-extrabold shadow-lg">
+                  {userInitials}
+                </div>
+                <div>
+                  <h2 className="text-2xl font-bold tracking-tight">{profileForm.name || "Loading..."}</h2>
+                  <p className="text-muted-foreground text-sm font-medium">{session?.user?.email}</p>
+                  
+                  <div className={`mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${userRole === "driver" ? "bg-primary text-primary-foreground" : "bg-background border border-border text-muted-foreground"}`}>
+                    {userRole === "driver" ? <Car className="w-3.5 h-3.5" /> : <User className="w-3.5 h-3.5" />}
+                    {userRole}
+                  </div>
+                </div>
+              </div>
+
+              {editing ? (
+                <form onSubmit={handleProfileUpdate} className="space-y-4">
+                  <div>
+                    <label className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-2 block">Name</label>
+                    <input value={profileForm.name} onChange={(e) => setProfileForm(p => ({...p, name: e.target.value}))} className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-primary outline-none" required />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-2 block">Phone</label>
+                    <input value={profileForm.phone} onChange={(e) => setProfileForm(p => ({...p, phone: e.target.value.replace(/\D/g, '').slice(0, 11)}))} className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-primary outline-none" required maxLength={11} />
+                  </div>
+                  <div className="flex gap-2 pt-2">
+                    <button type="submit" disabled={loading} className="tap-snappy flex-1 bg-primary text-primary-foreground py-3 rounded-xl font-bold text-sm bg-opacity-100 hover:opacity-90 flex items-center justify-center gap-2">
+                      {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4"/> Save</>}
+                    </button>
+                    <button type="button" onClick={() => setEditing(false)} className="tap-snappy flex-1 bg-background text-foreground border border-border py-3 rounded-xl font-bold text-sm hover:bg-border/50 flex items-center justify-center gap-2">
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <div className="space-y-6">
+                  <div className="bg-background rounded-xl p-4 border border-border/50">
+                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">Phone Number</p>
+                    <p className="font-semibold text-foreground">{profileForm.phone || "Not set"}</p>
+                  </div>
+                  
+                  <button onClick={() => setEditing(true)} className="tap-snappy w-full py-3.5 rounded-xl border-2 border-primary text-primary font-bold text-sm hover:bg-primary hover:text-primary-foreground transition-all flex items-center justify-center gap-2">
+                    <Edit2 className="w-4 h-4" /> Edit Profile
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Vehicle Section */}
+        <div className="lg:col-span-7">
+          <div className="bg-surface rounded-3xl p-8 lg:p-10 shadow-ambient border border-border/40 min-h-full">
+            <h3 className="text-xl font-bold mb-8 flex items-center gap-3">
+              <div className="w-10 h-10 bg-background rounded-xl flex items-center justify-center border border-border">
+                <Car className="w-5 h-5 text-foreground" />
+              </div>
+              Vehicle Details
+            </h3>
+
+            {vehicle ? (
+              <div className="space-y-8">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                  {[
+                    { l: "Make & Model", v: `${vehicle.make} ${vehicle.model}` },
+                    { l: "Year", v: vehicle.year },
+                    { l: "Color", v: vehicle.color },
+                    { l: "Plate", v: vehicle.licensePlate.toUpperCase(), highlight: true },
+                    { l: "Fuel", v: vehicle.fuelType, capitalize: true },
+                    { l: "Efficiency", v: `${vehicle.avgKmPerLiter} km/L` },
+                    { l: "Seats", v: vehicle.seats },
+                  ].map((item, i) => (
+                    <div key={i} className={`bg-background rounded-xl p-4 border border-border/50 flex flex-col justify-center ${item.highlight ? 'col-span-2 sm:col-span-1 border-primary/20 bg-primary/5' : ''}`}>
+                      <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-1.5">{item.l}</p>
+                      <p className={`font-semibold text-foreground ${item.capitalize ? 'capitalize' : ''} ${item.highlight ? 'text-lg font-mono tracking-wider text-primary' : 'text-base'}`}>
+                        {item.v}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                
+                <button onClick={() => setShowVehicle(true)} className="tap-snappy w-fit px-8 py-3.5 rounded-xl bg-background border border-border text-foreground font-bold text-sm hover:border-primary transition-all flex items-center justify-center gap-2">
+                  <Edit2 className="w-4 h-4" /> Update Vehicle
+                </button>
+              </div>
+            ) : (
+              <div className="text-center py-12 px-4 bg-background border border-border/50 rounded-2xl">
+                <div className="w-16 h-16 bg-surface rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm">
+                  <span className="text-3xl opacity-50">🚗</span>
+                </div>
+                <h4 className="text-lg font-bold mb-2">Become a Driver</h4>
+                <p className="text-muted-foreground text-sm max-w-sm mx-auto mb-8">
+                  Add your vehicle details to start offering rides and sharing your commute costs.
+                </p>
+                <button onClick={() => setShowVehicle(true)} className="tap-snappy bg-primary text-primary-foreground px-8 py-3.5 rounded-xl font-bold text-sm hover:opacity-90">
+                  Register Vehicle
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
-      {/* Vehicle Section */}
-      {vehicle ? (
-        <div className="card" style={{ marginBottom: '16px' }}>
-          <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            🚗 Your Vehicle
-          </h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {[
-              ['Make & Model', `${(vehicle as { make?: string }).make} ${(vehicle as { model?: string }).model}`],
-              ['Year', (vehicle as { year?: string }).year],
-              ['Color', (vehicle as { color?: string }).color],
-              ['Plate', (vehicle as { licensePlate?: string }).licensePlate],
-              ['Fuel', (vehicle as { fuelType?: string }).fuelType],
-              ['Avg. km/L', (vehicle as { avgKmPerLiter?: string }).avgKmPerLiter],
-              ['Seats', (vehicle as { seats?: string }).seats],
-            ].map(([label, value]) => (
-              <div key={label as string} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid var(--border)' }}>
-                <span style={{ color: 'var(--muted-foreground)', fontSize: '14px' }}>{label}</span>
-                <span style={{ fontSize: '14px', fontWeight: 500, textTransform: 'capitalize' }}>{String(value)}</span>
-              </div>
-            ))}
-          </div>
-          <button className="btn btn-ghost" onClick={() => setShowVehicle(true)} style={{ width: '100%', marginTop: '12px' }}>Edit Vehicle</button>
-        </div>
-      ) : (
-        <div className="card" style={{ marginBottom: '16px', textAlign: 'center', padding: '32px 24px' }}>
-          <p style={{ fontSize: '32px', marginBottom: '8px' }}>🚗</p>
-          <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '4px' }}>Become a Driver</h3>
-          <p style={{ color: 'var(--muted-foreground)', fontSize: '14px', marginBottom: '16px' }}>Add your vehicle to offer rides and earn</p>
-          <button className="btn btn-primary" onClick={() => setShowVehicle(true)}>Add Vehicle</button>
-        </div>
-      )}
-
       {/* Vehicle Form Modal */}
-      {showVehicle && (
-        <div
-          style={{
-            position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-            background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(8px)',
-            display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
-            zIndex: 100, padding: '16px',
-          }}
-          onClick={(e) => { if (e.target === e.currentTarget) setShowVehicle(false); }}
-        >
-          <div className="card slide-up" style={{ maxWidth: '480px', width: '100%', maxHeight: '85vh', overflowY: 'auto', borderRadius: '20px 20px 16px 16px' }}>
-            <h3 style={{ fontSize: '18px', fontWeight: 700, marginBottom: '20px' }}>
-              {vehicle ? 'Edit Vehicle' : 'Register Vehicle'}
-            </h3>
-            <form onSubmit={handleVehicleSave} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <div>
-                  <label htmlFor="v-make" style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px', color: 'var(--muted-foreground)' }}>Make</label>
-                  <input id="v-make" placeholder="Toyota" value={vehicleForm.make} onChange={(e) => setVehicleForm((v) => ({ ...v, make: e.target.value }))} required />
+      <AnimatePresence>
+        {showVehicle && (
+          <motion.div 
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6"
+          >
+            <div className="absolute inset-0 bg-foreground/10 backdrop-blur-md glass-tone" onClick={() => setShowVehicle(false)} />
+            
+            <motion.div 
+              initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }}
+              className="relative w-full max-w-lg bg-surface rounded-3xl shadow-2xl border border-border p-6 sm:p-10 max-h-[90vh] overflow-y-auto no-scrollbar"
+            >
+              <button onClick={() => setShowVehicle(false)} className="absolute top-6 right-6 w-8 h-8 bg-background rounded-full flex items-center justify-center hover:bg-border transition-colors">
+                <X className="w-4 h-4" />
+              </button>
+              
+              <h3 className="text-2xl font-bold mb-8">{vehicle ? "Update Vehicle" : "Register Vehicle"}</h3>
+              
+              <form onSubmit={handleVehicleSave} className="space-y-5">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-2 block">Make</label>
+                    <input placeholder="Toyota" value={vehicleForm.make} onChange={(e) => setVehicleForm(v => ({...v, make: e.target.value}))} className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-primary outline-none" required />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-2 block">Model</label>
+                    <input placeholder="Corolla" value={vehicleForm.model} onChange={(e) => setVehicleForm(v => ({...v, model: e.target.value}))} className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-primary outline-none" required />
+                  </div>
                 </div>
-                <div>
-                  <label htmlFor="v-model" style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px', color: 'var(--muted-foreground)' }}>Model</label>
-                  <input id="v-model" placeholder="Corolla" value={vehicleForm.model} onChange={(e) => setVehicleForm((v) => ({ ...v, model: e.target.value }))} required />
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-2 block">Year</label>
+                    <input type="number" placeholder="2020" value={vehicleForm.year} onChange={(e) => setVehicleForm(v => ({...v, year: e.target.value}))} className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-primary outline-none" required />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-2 block">Color</label>
+                    <input placeholder="White" value={vehicleForm.color} onChange={(e) => setVehicleForm(v => ({...v, color: e.target.value}))} className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-primary outline-none" required />
+                  </div>
                 </div>
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+
                 <div>
-                  <label htmlFor="v-year" style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px', color: 'var(--muted-foreground)' }}>Year</label>
-                  <input id="v-year" type="number" placeholder="2020" value={vehicleForm.year} onChange={(e) => setVehicleForm((v) => ({ ...v, year: e.target.value }))} required />
+                  <label className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-2 block">License Plate</label>
+                  <input placeholder="ISB-1234" value={vehicleForm.licensePlate} onChange={(e) => setVehicleForm(v => ({...v, licensePlate: e.target.value.toUpperCase()}))} className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-bold font-mono tracking-widest focus:ring-2 focus:ring-primary outline-none" required />
                 </div>
+                
                 <div>
-                  <label htmlFor="v-color" style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px', color: 'var(--muted-foreground)' }}>Color</label>
-                  <input id="v-color" placeholder="White" value={vehicleForm.color} onChange={(e) => setVehicleForm((v) => ({ ...v, color: e.target.value }))} required />
+                  <label className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-2 block">Fuel Type</label>
+                  <select value={vehicleForm.fuelType} onChange={(e) => setVehicleForm(v => ({...v, fuelType: e.target.value}))} className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-primary outline-none appearance-none" required>
+                    <option value="petrol">Petrol</option>
+                    <option value="diesel">Diesel</option>
+                    <option value="cng">CNG</option>
+                    <option value="electric">Electric</option>
+                  </select>
                 </div>
-              </div>
-              <div>
-                <label htmlFor="v-plate" style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px', color: 'var(--muted-foreground)' }}>License Plate</label>
-                <input id="v-plate" placeholder="ISB-1234" value={vehicleForm.licensePlate} onChange={(e) => setVehicleForm((v) => ({ ...v, licensePlate: e.target.value }))} required />
-              </div>
-              <div>
-                <label htmlFor="v-fuel" style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px', color: 'var(--muted-foreground)' }}>Fuel Type</label>
-                <select id="v-fuel" value={vehicleForm.fuelType} onChange={(e) => setVehicleForm((v) => ({ ...v, fuelType: e.target.value }))} required>
-                  <option value="petrol">Petrol</option>
-                  <option value="diesel">Diesel</option>
-                  <option value="cng">CNG</option>
-                  <option value="electric">Electric</option>
-                </select>
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <div>
-                  <label htmlFor="v-kmpl" style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px', color: 'var(--muted-foreground)' }}>Avg. km/L</label>
-                  <input id="v-kmpl" type="number" step="0.1" placeholder="12" value={vehicleForm.avgKmPerLiter} onChange={(e) => setVehicleForm((v) => ({ ...v, avgKmPerLiter: e.target.value }))} required />
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-2 block">Avg. km/L</label>
+                    <input type="number" step="0.1" placeholder="12" value={vehicleForm.avgKmPerLiter} onChange={(e) => setVehicleForm(v => ({...v, avgKmPerLiter: e.target.value}))} className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-primary outline-none" required />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-2 block">Total Seats</label>
+                    <input type="number" placeholder="4" value={vehicleForm.seats} onChange={(e) => setVehicleForm(v => ({...v, seats: e.target.value}))} className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-primary outline-none" required />
+                  </div>
                 </div>
-                <div>
-                  <label htmlFor="v-seats" style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px', color: 'var(--muted-foreground)' }}>Available Seats</label>
-                  <input id="v-seats" type="number" placeholder="3" value={vehicleForm.seats} onChange={(e) => setVehicleForm((v) => ({ ...v, seats: e.target.value }))} required />
+                
+                <div className="pt-4 flex gap-3">
+                  <button type="button" onClick={() => setShowVehicle(false)} className="tap-snappy flex-1 bg-background border border-border text-foreground font-bold rounded-xl py-3.5 hover:bg-border/50 transition-colors">
+                    Cancel
+                  </button>
+                  <button type="submit" disabled={loading} className="tap-snappy flex-[2] bg-primary text-primary-foreground font-bold rounded-xl py-3.5 hover:opacity-90 flex items-center justify-center gap-2">
+                    {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Save Details"}
+                  </button>
                 </div>
-              </div>
-              <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
-                <button type="submit" className="btn btn-primary" disabled={loading} style={{ flex: 1 }}>
-                  {loading ? 'Saving...' : 'Save Vehicle'}
-                </button>
-                <button type="button" className="btn btn-ghost" onClick={() => setShowVehicle(false)} style={{ flex: 1 }}>Cancel</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-    </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+    </motion.div>
   );
 }

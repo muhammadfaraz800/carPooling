@@ -1,23 +1,23 @@
-'use client';
+"use client";
 
-import { useState, useRef, useEffect, useCallback } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
-import { Suspense } from 'react';
+import { useState, useRef, useEffect, useCallback, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { Loader2, ShieldCheck, RefreshCw } from "lucide-react";
 
 function VerifyOTPContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const email = searchParams.get('email') || '';
+  const email = searchParams.get("email") || "";
 
-  const [otp, setOtp] = useState(['', '', '', '', '', '']);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [otp, setOtp] = useState(["", "", "", "", "", ""]);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
-  // Cooldown timer
   useEffect(() => {
     if (resendCooldown > 0) {
       const timer = setTimeout(() => setResendCooldown((c) => c - 1), 1000);
@@ -27,62 +27,53 @@ function VerifyOTPContent() {
 
   const handleChange = useCallback((index: number, value: string) => {
     if (!/^\d*$/.test(value)) return;
-
     const newOtp = [...otp];
     newOtp[index] = value.slice(-1);
     setOtp(newOtp);
-
-    // Auto-focus next
-    if (value && index < 5) {
-      inputRefs.current[index + 1]?.focus();
-    }
+    if (value && index < 5) inputRefs.current[index + 1]?.focus();
   }, [otp]);
 
   const handleKeyDown = useCallback((index: number, e: React.KeyboardEvent) => {
-    if (e.key === 'Backspace' && !otp[index] && index > 0) {
+    if (e.key === "Backspace" && !otp[index] && index > 0) {
       inputRefs.current[index - 1]?.focus();
     }
   }, [otp]);
 
   const handlePaste = useCallback((e: React.ClipboardEvent) => {
     e.preventDefault();
-    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
     const newOtp = [...otp];
-    pasted.split('').forEach((char, i) => {
-      newOtp[i] = char;
-    });
+    pasted.split("").forEach((char, i) => { newOtp[i] = char; });
     setOtp(newOtp);
     inputRefs.current[Math.min(pasted.length, 5)]?.focus();
   }, [otp]);
 
   const handleVerify = async () => {
-    const token = otp.join('');
+    const token = otp.join("");
     if (token.length !== 6) {
-      setError('Please enter the complete 6-digit code');
+      setError("Please enter the complete 6-digit code");
       return;
     }
-
-    setError('');
+    setError("");
     setLoading(true);
 
     try {
-      const res = await fetch('/api/auth/verify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/auth/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, token }),
       });
-
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || 'Verification failed');
+        setError(data.error || "Verification failed");
         return;
       }
 
-      setSuccess('Email verified! Redirecting to login...');
-      setTimeout(() => router.push('/login'), 2000);
+      setSuccess("Verified! Redirecting...");
+      setTimeout(() => router.push("/login"), 1500);
     } catch {
-      setError('Something went wrong. Please try again.');
+      setError("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -90,67 +81,59 @@ function VerifyOTPContent() {
 
   const handleResend = async () => {
     if (resendCooldown > 0) return;
-
     try {
-      const res = await fetch('/api/auth/verify', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/auth/verify", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
       });
-
       const data = await res.json();
-
       if (res.ok) {
         setResendCooldown(60);
-        setSuccess('New code sent!');
-        setOtp(['', '', '', '', '', '']);
-        setTimeout(() => setSuccess(''), 3000);
+        setSuccess("New code sent!");
+        setOtp(["", "", "", "", "", ""]);
+        setTimeout(() => setSuccess(""), 3000);
       } else {
-        setError(data.error || 'Failed to resend code');
+        setError(data.error || "Failed to resend code");
       }
     } catch {
-      setError('Failed to resend code');
+      setError("Failed to resend code");
     }
   };
 
   return (
-    <div className="card" style={{ padding: '32px 24px' }}>
-      <h2 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '4px', textAlign: 'center' }}>
-        Verify your email
-      </h2>
-      <p style={{ color: 'var(--muted-foreground)', fontSize: '14px', marginBottom: '24px', textAlign: 'center' }}>
-        Enter the 6-digit code sent to
-        <br />
-        <span style={{ color: 'var(--primary)', fontWeight: 700 }}>
-          {email.split('@')[0]?.toUpperCase()}
-        </span>
-        <span style={{ color: 'var(--muted-foreground)' }}>
-          @{email.split('@')[1] || 'isbstudent.comsats.edu.pk'}
-        </span>
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+      className="w-full bg-surface p-8 sm:p-10 rounded-2xl shadow-ambient text-center"
+    >
+      <div className="flex justify-center mb-6">
+        <div className="w-16 h-16 bg-success/30 rounded-full flex items-center justify-center">
+          <ShieldCheck className="w-8 h-8 text-success-foreground" />
+        </div>
+      </div>
+      
+      <h2 className="text-3xl font-bold tracking-tight text-foreground mb-2">Check your email</h2>
+      <p className="text-muted-foreground text-sm mb-8">
+        We sent a 6-digit code to <br />
+        <span className="font-semibold text-foreground">{email.split("@")[0]?.toUpperCase()}</span>
+        <span className="opacity-70">@{email.split("@")[1] || "domain.com"}</span>
       </p>
 
       {error && (
-        <div className="alert alert-error" style={{ marginBottom: '16px' }}>
-          <span>⚠️</span> {error}
-        </div>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-destructive-foreground text-sm font-medium mb-6">
+          {error}
+        </motion.div>
       )}
-
       {success && (
-        <div className="alert alert-success" style={{ marginBottom: '16px' }}>
-          <span>✅</span> {success}
-        </div>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-success-foreground text-sm font-medium mb-6">
+          {success}
+        </motion.div>
       )}
 
       {/* OTP Inputs */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          gap: '8px',
-          marginBottom: '24px',
-        }}
-        onPaste={handlePaste}
-      >
+      <div className="flex justify-between gap-2 sm:gap-4 mb-8" onPaste={handlePaste}>
         {otp.map((digit, i) => (
           <input
             key={i}
@@ -161,7 +144,7 @@ function VerifyOTPContent() {
             value={digit}
             onChange={(e) => handleChange(i, e.target.value)}
             onKeyDown={(e) => handleKeyDown(i, e)}
-            className="otp-input"
+            className="w-12 h-14 sm:w-14 sm:h-16 text-center text-2xl font-bold rounded-xl bg-background border border-border text-foreground focus:border-primary focus:ring-2 focus:ring-primary outline-none transition-all"
             aria-label={`Digit ${i + 1}`}
           />
         ))}
@@ -169,52 +152,33 @@ function VerifyOTPContent() {
 
       <button
         onClick={handleVerify}
-        className="btn btn-primary"
-        disabled={loading || otp.join('').length !== 6}
-        style={{ width: '100%', marginBottom: '16px' }}
+        disabled={loading || otp.join("").length !== 6}
+        className="tap-snappy w-full flex items-center justify-center gap-2 bg-primary text-primary-foreground py-4 rounded-xl font-semibold text-[15px] hover:opacity-90 transition-opacity disabled:opacity-50 mb-6"
       >
-        {loading ? <span className="spinner" /> : null}
-        {loading ? 'Verifying...' : 'Verify Email'}
+        {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Verify Email"}
       </button>
 
-      <div style={{ textAlign: 'center' }}>
+      <div className="flex flex-col items-center gap-4 text-sm">
         <button
           onClick={handleResend}
           disabled={resendCooldown > 0}
-          style={{
-            background: 'none',
-            border: 'none',
-            color: resendCooldown > 0 ? 'var(--muted)' : 'var(--primary)',
-            cursor: resendCooldown > 0 ? 'default' : 'pointer',
-            fontSize: '14px',
-            fontWeight: 600,
-          }}
+          className={`flex items-center gap-2 font-semibold transition-colors ${resendCooldown > 0 ? "text-muted-foreground cursor-default" : "text-primary hover:opacity-80"}`}
         >
-          {resendCooldown > 0 ? `Resend code in ${resendCooldown}s` : 'Resend code'}
+          <RefreshCw className={`w-4 h-4 ${resendCooldown > 0 ? "" : ""}`} />
+          {resendCooldown > 0 ? `Resend code in ${resendCooldown}s` : "Resend code"}
         </button>
-      </div>
-
-      <p style={{
-        textAlign: 'center',
-        marginTop: '20px',
-        fontSize: '14px',
-        color: 'var(--muted-foreground)',
-      }}>
-        Wrong email?{' '}
-        <Link
-          href="/register"
-          style={{ color: 'var(--primary)', fontWeight: 600, textDecoration: 'none' }}
-        >
-          Go back
+        
+        <Link href="/register" className="text-muted-foreground hover:text-foreground transition-colors">
+          Wrong email? Go back
         </Link>
-      </p>
-    </div>
+      </div>
+    </motion.div>
   );
 }
 
 export default function VerifyPage() {
   return (
-    <Suspense fallback={<div className="card" style={{ padding: '32px', textAlign: 'center' }}>Loading...</div>}>
+    <Suspense fallback={<div className="w-full text-center p-10"><Loader2 className="w-8 h-8 animate-spin mx-auto text-primary" /></div>}>
       <VerifyOTPContent />
     </Suspense>
   );

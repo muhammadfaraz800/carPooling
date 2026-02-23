@@ -1,50 +1,42 @@
-export default function AuthLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+import { ReactNode } from "react";
+import Link from "next/link";
+
+export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div
-      style={{
-        minHeight: '100dvh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '24px 16px',
-        position: 'relative',
-        overflow: 'hidden',
-      }}
-    >
-      {/* Background gradient */}
-      <div
-        style={{
-          position: 'absolute',
-          top: '0',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          width: '600px',
-          height: '400px',
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(34,197,94,0.06) 0%, transparent 70%)',
-          filter: 'blur(80px)',
-          pointerEvents: 'none',
-        }}
-      />
-      <div className="slide-up" style={{ width: '100%', maxWidth: '420px', zIndex: 1 }}>
-        {/* Logo */}
-        <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-          <div style={{ fontSize: '40px', marginBottom: '4px' }}>🚗</div>
-          <h1
-            style={{
-              fontSize: '28px',
-              fontWeight: 800,
-              letterSpacing: '-1px',
-            }}
-          >
-            <span className="gradient-text">UniRide</span>
+    <div className="min-h-screen flex flex-col lg:flex-row bg-background">
+      {/* Left Branding Panel */}
+      <div className="w-full lg:w-5/12 bg-primary text-primary-foreground p-8 md:p-12 lg:p-20 flex flex-col justify-between relative overflow-hidden">
+        {/* Decorative Grid */}
+        <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'linear-gradient(#ffffff 1px, transparent 1px), linear-gradient(to right, #ffffff 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
+        
+        <Link href="/" className="relative z-10 text-2xl font-bold tracking-tight inline-block hover:scale-95 transition-transform origin-left w-fit">
+          UniRide<span className="text-success-foreground">.</span>
+        </Link>
+        
+        <div className="relative z-10 my-16 lg:my-0">
+          <h1 className="text-4xl md:text-5xl lg:text-7xl font-extrabold tracking-tighter leading-[1.1] mb-6">
+            Student<br />
+            Commute,<br />
+            <span className="text-muted-foreground/40">Redefined.</span>
           </h1>
+          <p className="text-lg text-primary-foreground/70 max-w-sm font-medium">
+            The exclusive carpooling network. Safe, affordable, and incredibly fast.
+          </p>
         </div>
-        {children}
+        
+        <div className="relative z-10 text-sm font-medium text-primary-foreground/40">
+          © {new Date().getFullYear()} UniRide
+        </div>
+      </div>
+
+      {/* Right Form Panel */}
+      <div className="w-full lg:w-7/12 flex items-center justify-center p-6 sm:p-12 lg:p-24 relative overflow-hidden">
+        {/* Ambient Glow */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-success-foreground/5 blur-[120px] pointer-events-none" />
+        
+        <div className="w-full max-w-md z-10">
+          {children}
+        </div>
       </div>
     </div>
   );

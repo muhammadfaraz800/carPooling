@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>How It Works - UniRide</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#000000",
+              "secondary": "#5e5e5e",
+              "surface-container-low": "#f3f3f3",
+              "tertiary-container": "#747575",
+              "primary-container": "#3b3b3b",
+              "on-surface": "#1a1c1c",
+              "on-primary-container": "#ffffff",
+              "surface-variant": "#e2e2e2",
+              "tertiary": "#3a3c3c",
+              "secondary-fixed": "#c8c6c6",
+              "on-error-container": "#410002",
+              "primary-fixed": "#5e5e5e",
+              "surface": "#f9f9f9",
+              "on-secondary-fixed-variant": "#3b3b3b",
+              "surface-container": "#eeeeee",
+              "tertiary-fixed-dim": "#464747",
+              "on-secondary-container": "#1b1c1c",
+              "surface-container-lowest": "#ffffff",
+              "inverse-primary": "#c6c6c6",
+              "surface-container-highest": "#e2e2e2",
+              "surface-bright": "#f9f9f9",
+              "surface-tint": "#5e5e5e",
+              "on-secondary-fixed": "#1b1c1c",
+              "on-tertiary-fixed": "#ffffff",
+              "on-tertiary-container": "#ffffff",
+              "on-primary-fixed": "#ffffff",
+              "surface-dim": "#dadada",
+              "inverse-on-surface": "#f1f1f1",
+              "error-container": "#ffdad6",
+              "outline": "#777777",
+              "on-primary": "#e2e2e2",
+              "secondary-fixed-dim": "#acabab",
+              "on-error": "#ffffff",
+              "on-tertiary-fixed-variant": "#e3e2e2",
+              "outline-variant": "#c6c6c6",
+              "on-primary-fixed-variant": "#e2e2e2",
+              "secondary-container": "#d6d4d4",
+              "on-surface-variant": "#474747",
+              "surface-container-high": "#e8e8e8",
+              "inverse-surface": "#2f3131",
+              "on-tertiary": "#e3e2e2",
+              "primary-fixed-dim": "#474747",
+              "error": "#ba1a1a",
+              "on-secondary": "#ffffff",
+              "background": "#f9f9f9",
+              "tertiary-fixed": "#5e5e5f",
+              "on-background": "#1a1c1c"
+            },
+            fontFamily: {
+              "headline": ["Inter"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Inter', sans-serif; background-color: #f9f9f9; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="text-on-surface antialiased">
+<!-- TopAppBar Shell -->
+<header class="fixed top-0 w-full flex justify-between items-center px-6 h-16 bg-black dark:bg-black text-white dark:text-white docked full-width z-50 transition-colors">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-white">menu</span>
+<span class="text-xl font-black tracking-tighter text-white uppercase font-headline">UniRide</span>
+</div>
+<nav class="hidden md:flex gap-8">
+<a class="text-zinc-400 font-inter tracking-tighter text-sm font-bold uppercase hover:bg-zinc-800 transition-colors p-2 rounded" href="#">Dashboard</a>
+<a class="text-white font-bold font-inter tracking-tighter text-sm font-bold uppercase hover:bg-zinc-800 transition-colors p-2 rounded" href="#">Find</a>
+<a class="text-zinc-400 font-inter tracking-tighter text-sm font-bold uppercase hover:bg-zinc-800 transition-colors p-2 rounded" href="#">Offer</a>
+<a class="text-zinc-400 font-inter tracking-tighter text-sm font-bold uppercase hover:bg-zinc-800 transition-colors p-2 rounded" href="#">My Rides</a>
+<a class="text-zinc-400 font-inter tracking-tighter text-sm font-bold uppercase hover:bg-zinc-800 transition-colors p-2 rounded" href="#">Profile</a>
+</nav>
+<div class="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700 overflow-hidden">
+<img alt="Profile" data-alt="close-up portrait of a young college student with a friendly expression and neutral studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAOfJlhJo8qhT5OJR-0fSF8e9R7KmAE1QMC5zpjYVZLXa51lY2iWoGrf3K5w4JTXO-IpQH3RJc95Xs-4MBJ5FGZDBRMyNA1oJm76ByZwXZOwzIUKIZyUfePQGYv1Vbr7-cer_ZdMWE3r_NYrYjTQDchi78Y8oDVePTfSx_qIJ_0chxbm572EOhjFqpKaP_9RHlyEEOykwRcKnhijJMl1sB8lO6Zcqe2Jf9qLIVg-sTk3VGQwGZ7BTc-NUKFqhRl5sIuISERaF5oQCE"/>
+</div>
+</header>
+<main class="pt-16 pb-24 md:pb-0">
+<!-- Hero Banner -->
+<section class="bg-black text-white py-24 px-6 md:px-24 flex flex-col items-start justify-center">
+<span class="text-[10px] font-bold tracking-[0.2em] uppercase mb-4 text-zinc-400">The Movement</span>
+<h1 class="text-5xl md:text-7xl font-black tracking-tighter leading-none mb-8">How UniRide<br/>Works</h1>
+<p class="max-w-xl text-on-surface-variant text-zinc-400 leading-relaxed text-lg">
+                The campus carpooling network built for students. Save money, meet peers, and reduce your carbon footprint with every commute.
+            </p>
+</section>
+<!-- Main Content Canvas -->
+<section class="bg-surface px-6 md:px-24 py-20">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24">
+<!-- Left: The Process (Asymmetric Layout) -->
+<div class="lg:col-span-7 space-y-32">
+<!-- Passengers Flow -->
+<div class="space-y-12">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-4xl">person_search</span>
+<h2 class="text-3xl font-black tracking-tight uppercase">For Passengers</h2>
+</div>
+<div class="space-y-16 border-l-2 border-primary pl-8 ml-2">
+<div class="relative">
+<span class="absolute -left-[41px] top-0 w-4 h-4 rounded-full bg-primary border-4 border-surface"></span>
+<h3 class="text-xl font-bold mb-2">01. Search for a Ride</h3>
+<p class="text-on-surface-variant max-w-md">Enter your destination and campus schedule to find student drivers going your way.</p>
+</div>
+<div class="relative">
+<span class="absolute -left-[41px] top-0 w-4 h-4 rounded-full bg-primary border-4 border-surface"></span>
+<h3 class="text-xl font-bold mb-2">02. Book Instantly</h3>
+<p class="text-on-surface-variant max-w-md">Check the driver's verified student profile, ratings, and vehicle details before securing your seat.</p>
+</div>
+<div class="relative">
+<span class="absolute -left-[41px] top-0 w-4 h-4 rounded-full bg-primary border-4 border-surface"></span>
+<h3 class="text-xl font-bold mb-2">03. Meet &amp; Go</h3>
+<p class="text-on-surface-variant max-w-md">Meet at the designated campus pick-up point and enjoy a safe, shared commute.</p>
+</div>
+</div>
+</div>
+<!-- Drivers Flow -->
+<div class="space-y-12">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-4xl">directions_car</span>
+<h2 class="text-3xl font-black tracking-tight uppercase">For Drivers</h2>
+</div>
+<div class="space-y-16 border-l-2 border-zinc-300 pl-8 ml-2">
+<div class="relative">
+<span class="absolute -left-[41px] top-0 w-4 h-4 rounded-full bg-zinc-300 border-4 border-surface"></span>
+<h3 class="text-xl font-bold mb-2">01. Offer Your Commute</h3>
+<p class="text-on-surface-variant max-w-md">Post your route and available seats. Set your own time and frequency.</p>
+</div>
+<div class="relative">
+<span class="absolute -left-[41px] top-0 w-4 h-4 rounded-full bg-zinc-300 border-4 border-surface"></span>
+<h3 class="text-xl font-bold mb-2">02. Review Requests</h3>
+<p class="text-on-surface-variant max-w-md">Accept requests from verified students. Keep 100% of the shared fuel cost.</p>
+</div>
+<div class="relative">
+<span class="absolute -left-[41px] top-0 w-4 h-4 rounded-full bg-zinc-300 border-4 border-surface"></span>
+<h3 class="text-xl font-bold mb-2">03. Drive &amp; Earn</h3>
+<p class="text-on-surface-variant max-w-md">Offset your travel expenses while helping classmates get to campus safely.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Right: Calculator Card (Sticky) -->
+<div class="lg:col-span-5">
+<div class="sticky top-24 bg-surface-container-lowest p-8 rounded-xl shadow-[0_20px_40px_rgba(0,0,0,0.06)] border border-outline-variant/10">
+<h3 class="text-2xl font-black tracking-tighter uppercase mb-6">Fare Estimator</h3>
+<div class="space-y-6">
+<div>
+<label class="block text-[10px] font-bold tracking-widest uppercase text-zinc-400 mb-2">From</label>
+<input class="w-full bg-surface-container-low border-none rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary text-sm" placeholder="Campus North Entrance" type="text"/>
+</div>
+<div>
+<label class="block text-[10px] font-bold tracking-widest uppercase text-zinc-400 mb-2">To</label>
+<input class="w-full bg-surface-container-low border-none rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary text-sm" placeholder="Tech District / Downtown" type="text"/>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div>
+<label class="block text-[10px] font-bold tracking-widest uppercase text-zinc-400 mb-2">Passengers</label>
+<select class="w-full bg-surface-container-low border-none rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary text-sm appearance-none">
+<option>1 Passenger</option>
+<option>2 Passengers</option>
+<option>3 Passengers</option>
+</select>
+</div>
+<div class="flex flex-col justify-end">
+<button class="w-full bg-primary text-white font-bold py-3 rounded-lg hover:bg-primary-container transition-all active:scale-95">Calculate</button>
+</div>
+</div>
+<div class="pt-8 mt-8 border-t border-zinc-100 flex flex-col items-center text-center">
+<span class="text-[10px] font-bold tracking-widest uppercase text-zinc-400 mb-1">Est. Cost Per Person</span>
+<div class="text-5xl font-black tracking-tighter text-primary">$4.50</div>
+<p class="text-xs text-on-surface-variant mt-4 italic">Saving you ~65% compared to private ride-hailing.</p>
+</div>
+</div>
+</div>
+<div class="mt-8 rounded-xl overflow-hidden grayscale hover:grayscale-0 transition-all duration-700 aspect-video">
+<img alt="Commute" class="w-full h-full object-cover" data-alt="modern white bus or car interior with soft focus on student passengers looking out the window with morning sunlight" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDEAnR96D_nCqtgMLXAOrjbPH1MC9PvRg2SY7VY3Qq7mbbf0tt19kDoz4U0Mqu1MUZq4bNjMIWdshIr_mshM6nPMu_QbgoljqMmQTjcj7ZcEKThNpo0UUR3kqTEgwGQtZHUlrM519R6qSbAh_NrrzjXgbPrlAQWClJiOJHEUGmypQeDXDu0EYeXwXrAO33N3smgGKw6gM8JnJwQavmApIeGHDLfxA1bDTOewKl6tpp9DtANRURMfJiyDUn114YAsAZgWmReRdin4ps"/>
+</div>
+</div>
+</div>
+</section>
+<!-- Safety Section -->
+<section class="bg-white px-6 md:px-24 py-24">
+<div class="text-center mb-16">
+<h2 class="text-4xl font-black tracking-tighter uppercase">Our Safety Protocol</h2>
+<p class="text-zinc-500 mt-2">Verified. Secured. Trusted.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+<div class="p-8 rounded-xl bg-surface-container-low border-b-4 border-black group hover:bg-black hover:text-white transition-colors duration-300">
+<span class="material-symbols-outlined text-4xl mb-6">verified_user</span>
+<h4 class="text-xl font-bold mb-4">Student ID Verification</h4>
+<p class="text-sm opacity-80 leading-relaxed">Every user must authenticate with a valid university email and photo ID before they can offer or book a ride.</p>
+</div>
+<div class="p-8 rounded-xl bg-surface-container-low border-b-4 border-black group hover:bg-black hover:text-white transition-colors duration-300">
+<span class="material-symbols-outlined text-4xl mb-6">star_rate</span>
+<h4 class="text-xl font-bold mb-4">Community Ratings</h4>
+<p class="text-sm opacity-80 leading-relaxed">Peer reviews ensure accountability. Drivers and passengers are rated on punctuality, safety, and etiquette after every trip.</p>
+</div>
+<div class="p-8 rounded-xl bg-surface-container-low border-b-4 border-black group hover:bg-black hover:text-white transition-colors duration-300">
+<span class="material-symbols-outlined text-4xl mb-6">share_location</span>
+<h4 class="text-xl font-bold mb-4">Real-time Tracking</h4>
+<p class="text-sm opacity-80 leading-relaxed">Share your live trip status with friends or family. Our 24/7 campus support team is always a tap away.</p>
+</div>
+</div>
+</section>
+<!-- Final CTA -->
+<section class="bg-black text-white py-20 px-6 text-center">
+<h2 class="text-3xl md:text-5xl font-black tracking-tighter mb-8">Ready to join the network?</h2>
+<div class="flex flex-col md:flex-row gap-4 justify-center items-center">
+<button class="px-12 py-4 bg-white text-black font-black uppercase text-sm tracking-widest rounded-lg hover:scale-105 transition-transform">Get Started</button>
+<button class="px-12 py-4 border-2 border-white text-white font-black uppercase text-sm tracking-widest rounded-lg hover:bg-white/10 transition-colors">Contact Support</button>
+</div>
+</section>
+</main>
+<!-- BottomNavBar Shell (Mobile Only) -->
+<footer class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center h-20 px-2 pb-safe bg-white dark:bg-zinc-950 border-t border-zinc-200 dark:border-zinc-800 shadow-[0_-10px_30px_rgba(0,0,0,0.03)] z-50">
+<div class="flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-600 tap-highlight-none transition-all duration-300 ease-in-out group">
+<span class="material-symbols-outlined">grid_view</span>
+<span class="font-inter text-[10px] font-bold tracking-widest uppercase mt-1">Dashboard</span>
+</div>
+<div class="flex flex-col items-center justify-center text-black dark:text-white font-black scale-110 tap-highlight-none transition-all duration-300 ease-in-out">
+<span class="material-symbols-outlined">search</span>
+<span class="font-inter text-[10px] font-bold tracking-widest uppercase mt-1">Find</span>
+</div>
+<div class="flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-600 tap-highlight-none transition-all duration-300 ease-in-out">
+<span class="material-symbols-outlined">add_circle</span>
+<span class="font-inter text-[10px] font-bold tracking-widest uppercase mt-1">Offer</span>
+</div>
+<div class="flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-600 tap-highlight-none transition-all duration-300 ease-in-out">
+<span class="material-symbols-outlined">directions_car</span>
+<span class="font-inter text-[10px] font-bold tracking-widest uppercase mt-1">My Rides</span>
+</div>
+<div class="flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-600 tap-highlight-none transition-all duration-300 ease-in-out">
+<span class="material-symbols-outlined">person</span>
+<span class="font-inter text-[10px] font-bold tracking-widest uppercase mt-1">Profile</span>
+</div>
+</footer>
+</body></html>

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>UniRide | Find a Ride</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#000000",
+              "secondary": "#5e5e5e",
+              "surface-container-low": "#f3f3f3",
+              "tertiary-container": "#747575",
+              "primary-container": "#3b3b3b",
+              "on-surface": "#1a1c1c",
+              "on-primary-container": "#ffffff",
+              "surface-variant": "#e2e2e2",
+              "tertiary": "#3a3c3c",
+              "secondary-fixed": "#c8c6c6",
+              "on-error-container": "#410002",
+              "primary-fixed": "#5e5e5e",
+              "surface": "#f9f9f9",
+              "on-secondary-fixed-variant": "#3b3b3b",
+              "surface-container": "#eeeeee",
+              "tertiary-fixed-dim": "#464747",
+              "on-secondary-container": "#1b1c1c",
+              "surface-container-lowest": "#ffffff",
+              "inverse-primary": "#c6c6c6",
+              "surface-container-highest": "#e2e2e2",
+              "surface-bright": "#f9f9f9",
+              "surface-tint": "#5e5e5e",
+              "on-secondary-fixed": "#1b1c1c",
+              "on-tertiary-fixed": "#ffffff",
+              "on-tertiary-container": "#ffffff",
+              "on-primary-fixed": "#ffffff",
+              "surface-dim": "#dadada",
+              "inverse-on-surface": "#f1f1f1",
+              "error-container": "#ffdad6",
+              "outline": "#777777",
+              "on-primary": "#e2e2e2",
+              "secondary-fixed-dim": "#acabab",
+              "on-error": "#ffffff",
+              "on-tertiary-fixed-variant": "#e3e2e2",
+              "outline-variant": "#c6c6c6",
+              "on-primary-fixed-variant": "#e2e2e2",
+              "secondary-container": "#d6d4d4",
+              "on-surface-variant": "#474747",
+              "surface-container-high": "#e8e8e8",
+              "inverse-surface": "#2f3131",
+              "on-tertiary": "#e3e2e2",
+              "primary-fixed-dim": "#474747",
+              "error": "#ba1a1a",
+              "on-secondary": "#ffffff",
+              "background": "#f9f9f9",
+              "tertiary-fixed": "#5e5e5f",
+              "on-background": "#1a1c1c"
+            },
+            fontFamily: {
+              "headline": ["Inter"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface min-h-screen pb-24">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full flex justify-between items-center px-6 h-16 bg-black dark:bg-black text-white z-50">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-white">menu</span>
+<h1 class="text-xl font-black tracking-tighter text-white uppercase">UniRide</h1>
+</div>
+<div class="hidden md:flex gap-8 items-center">
+<a class="text-zinc-400 font-inter tracking-tighter text-sm font-bold uppercase hover:bg-zinc-800 transition-colors px-2 py-1" href="#">Dashboard</a>
+<a class="text-white font-bold font-inter tracking-tighter text-sm font-bold uppercase hover:bg-zinc-800 transition-colors px-2 py-1" href="#">Find</a>
+<a class="text-zinc-400 font-inter tracking-tighter text-sm font-bold uppercase hover:bg-zinc-800 transition-colors px-2 py-1" href="#">Offer</a>
+<a class="text-zinc-400 font-inter tracking-tighter text-sm font-bold uppercase hover:bg-zinc-800 transition-colors px-2 py-1" href="#">My Rides</a>
+<span class="material-symbols-outlined text-white">person</span>
+</div>
+</header>
+<main class="pt-16 max-w-5xl mx-auto">
+<!-- Search Header Section -->
+<section class="bg-black text-white p-8 md:p-12 lg:p-16 mb-6">
+<h2 class="text-4xl md:text-5xl font-extrabold tracking-tighter mb-8 max-w-md">Find your ride.</h2>
+<div class="grid grid-cols-1 md:grid-cols-4 gap-2 bg-zinc-900 p-2 rounded-lg border border-zinc-800">
+<div class="flex items-center gap-3 px-4 py-3 bg-zinc-800 rounded-lg">
+<span class="material-symbols-outlined text-zinc-400" data-icon="my_location">my_location</span>
+<input class="bg-transparent border-none text-white focus:ring-0 placeholder-zinc-500 w-full font-medium" placeholder="From" type="text" value="Rawalpindi"/>
+</div>
+<div class="flex items-center gap-3 px-4 py-3 bg-zinc-800 rounded-lg">
+<span class="material-symbols-outlined text-zinc-400" data-icon="location_on">location_on</span>
+<input class="bg-transparent border-none text-white focus:ring-0 placeholder-zinc-500 w-full font-medium" placeholder="To" type="text" value="COMSATS"/>
+</div>
+<div class="flex items-center gap-3 px-4 py-3 bg-zinc-800 rounded-lg">
+<span class="material-symbols-outlined text-zinc-400" data-icon="calendar_today">calendar_today</span>
+<input class="bg-transparent border-none text-white focus:ring-0 placeholder-zinc-500 w-full font-medium" placeholder="Date" type="text" value="Today"/>
+</div>
+<button class="bg-white text-black font-black uppercase tracking-widest text-xs py-4 rounded-lg hover:bg-surface-variant transition-all">
+                    Search
+                </button>
+</div>
+</section>
+<!-- Filter Pill Bar -->
+<section class="px-6 mb-8 flex gap-3 overflow-x-auto no-scrollbar py-2">
+<button class="px-5 py-2 rounded-full bg-black text-white text-[10px] font-bold tracking-widest uppercase border border-black whitespace-nowrap">
+                Departing Soon
+            </button>
+<button class="px-5 py-2 rounded-full bg-white text-black text-[10px] font-bold tracking-widest uppercase border border-outline-variant hover:bg-surface-container-low transition-colors whitespace-nowrap">
+                Cheapest First
+            </button>
+<button class="px-5 py-2 rounded-full bg-white text-black text-[10px] font-bold tracking-widest uppercase border border-outline-variant hover:bg-surface-container-low transition-colors whitespace-nowrap">
+                Female Only
+            </button>
+<button class="px-5 py-2 rounded-full bg-white text-black text-[10px] font-bold tracking-widest uppercase border border-outline-variant hover:bg-surface-container-low transition-colors whitespace-nowrap">
+                AC Only
+            </button>
+</section>
+<!-- Results List -->
+<section class="px-6 space-y-6 mb-12">
+<!-- Ride Card 1 -->
+<div class="bg-surface-container-lowest p-6 rounded-lg shadow-[0_4px_20px_rgba(0,0,0,0.02)] border border-outline-variant/10 hover:shadow-[0_20px_40px_rgba(0,0,0,0.06)] transition-all duration-300">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+<!-- Driver Info -->
+<div class="flex items-center gap-4 border-b md:border-b-0 md:border-r border-surface-variant pb-4 md:pb-0 md:pr-8">
+<div class="relative">
+<img alt="Driver" class="w-14 h-14 rounded-full object-cover" data-alt="portrait of a young smiling man wearing a white shirt in a clean bright studio setting with soft lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCkacSmMtKMLusebzYq3p0Fu4MGAY2rgRajy6cbrn2U4iL-ndTUmnl3ud4dbwD7C9f3uQkuzVum8NEI-uxVINdzoEks6vJAmpYR35Jwuia9uVTWD9sLRgFenVe9yivb70GMxFWdJ6aI-U9Vxw-Gdogj6IsqbN1UUamnGVrlWlrpudZg4SAvwhU0HVGuzPszyi9SCfmA-5tRD3DoZIANh98hAzzXuGxOma6esndxwiez0ykbeRivhFtfQKFPWh6HQW4VDDT0noweVDk"/>
+<div class="absolute -bottom-1 -right-1 bg-black text-white text-[8px] font-black px-1.5 py-0.5 rounded-full border-2 border-white">
+                                4.9
+                            </div>
+</div>
+<div>
+<h3 class="font-bold text-black text-lg">Ahmed Khan</h3>
+<p class="text-on-surface-variant text-xs font-medium uppercase tracking-tighter">Verified Student</p>
+</div>
+</div>
+<!-- Route Details -->
+<div class="flex-grow flex items-center justify-between gap-4">
+<div class="flex-grow relative">
+<div class="flex items-center justify-between mb-2">
+<span class="text-2xl font-black tracking-tighter">Rawalpindi</span>
+<div class="flex-grow mx-4 relative h-[2px] bg-primary">
+<div class="absolute left-0 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-primary"></div>
+<div class="absolute right-0 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-primary"></div>
+</div>
+<span class="text-2xl font-black tracking-tighter">COMSATS</span>
+</div>
+<div class="flex gap-4 text-on-surface-variant text-sm">
+<span class="flex items-center gap-1 font-semibold"><span class="material-symbols-outlined text-sm" data-icon="schedule">schedule</span> 8:00 AM</span>
+<span class="flex items-center gap-1 font-semibold text-error"><span class="material-symbols-outlined text-sm" data-icon="event_seat">event_seat</span> 2 seats left</span>
+</div>
+</div>
+</div>
+<!-- Pricing & Action -->
+<div class="flex items-center md:flex-col justify-between md:justify-center gap-4 pt-4 md:pt-0 md:pl-8 border-t md:border-t-0 md:border-l border-surface-variant">
+<div class="text-right">
+<p class="text-3xl font-black text-black">₹85</p>
+<p class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">per seat</p>
+</div>
+<button class="bg-black text-white px-8 py-3 rounded-full font-black text-xs uppercase tracking-widest hover:bg-zinc-800 transition-all scale-100 active:scale-95 duration-150">
+                            Book
+                        </button>
+</div>
+</div>
+</div>
+<!-- Ride Card 2 -->
+<div class="bg-surface-container-lowest p-6 rounded-lg shadow-[0_4px_20px_rgba(0,0,0,0.02)] border border-outline-variant/10 hover:shadow-[0_20px_40px_rgba(0,0,0,0.06)] transition-all duration-300">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+<div class="flex items-center gap-4 border-b md:border-b-0 md:border-r border-surface-variant pb-4 md:pb-0 md:pr-8">
+<div class="relative">
+<img alt="Driver" class="w-14 h-14 rounded-full object-cover" data-alt="portrait of a confident young woman with dark hair in professional attire against a neutral gray background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCF_89H8ePiWFCYLsXBC3Ok0ldZJA-6KcRqVYQ5-EHfKpj57bHlat9bdtClWKqCOaREPPOzsLg9l8rXSyECcVV78AmAlZqpRV4d_GUl9TeYjTFahbWARAI4PHA80ZIQKZjg6P2ra4bn9wKjmIPA4dW0ZU0fHws05_UnnPk62y4b9t8e5n6pfmq7VALiASpHRHZirZZnTsBZo1hLU8awp1iIhhyVXQrJJLyWKU7qidYdGBXPGU5GMHnIkYA7uR9nN1bv1UuqA6zmhjE"/>
+<div class="absolute -bottom-1 -right-1 bg-black text-white text-[8px] font-black px-1.5 py-0.5 rounded-full border-2 border-white">
+                                5.0
+                            </div>
+</div>
+<div>
+<h3 class="font-bold text-black text-lg">Zainab S.</h3>
+<p class="text-on-surface-variant text-xs font-medium uppercase tracking-tighter">Faculty Member</p>
+</div>
+</div>
+<div class="flex-grow flex items-center justify-between gap-4">
+<div class="flex-grow relative">
+<div class="flex items-center justify-between mb-2">
+<span class="text-2xl font-black tracking-tighter">Rawalpindi</span>
+<div class="flex-grow mx-4 relative h-[2px] bg-primary">
+<div class="absolute left-0 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-primary"></div>
+<div class="absolute right-0 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-primary"></div>
+</div>
+<span class="text-2xl font-black tracking-tighter">COMSATS</span>
+</div>
+<div class="flex gap-4 text-on-surface-variant text-sm">
+<span class="flex items-center gap-1 font-semibold"><span class="material-symbols-outlined text-sm" data-icon="schedule">schedule</span> 8:15 AM</span>
+<span class="flex items-center gap-1 font-semibold text-zinc-600"><span class="material-symbols-outlined text-sm" data-icon="event_seat">event_seat</span> 3 seats left</span>
+</div>
+</div>
+</div>
+<div class="flex items-center md:flex-col justify-between md:justify-center gap-4 pt-4 md:pt-0 md:pl-8 border-t md:border-t-0 md:border-l border-surface-variant">
+<div class="text-right">
+<p class="text-3xl font-black text-black">₹110</p>
+<p class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">per seat</p>
+</div>
+<button class="bg-black text-white px-8 py-3 rounded-full font-black text-xs uppercase tracking-widest hover:bg-zinc-800 transition-all scale-100 active:scale-95 duration-150">
+                            Book
+                        </button>
+</div>
+</div>
+</div>
+<!-- Ride Card 3 (Cheaper Option) -->
+<div class="bg-surface-container-lowest p-6 rounded-lg shadow-[0_4px_20px_rgba(0,0,0,0.02)] border border-outline-variant/10 hover:shadow-[0_20px_40px_rgba(0,0,0,0.06)] transition-all duration-300">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+<div class="flex items-center gap-4 border-b md:border-b-0 md:border-r border-surface-variant pb-4 md:pb-0 md:pr-8">
+<div class="relative">
+<img alt="Driver" class="w-14 h-14 rounded-full object-cover" data-alt="casual portrait of a young man in a denim jacket standing on a city street with soft bokeh background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFeDJDJYwJylOkOBV1dF_xST6062N5JHPkWkxPFB-teyC2R-kwWsxPUXnziz0G1xKS5yh2CU3KlIkdG2NtQo40EBmssxf_Y1BS3zTRE8fbDqVdv8IZtIrHykfMp2E8g9q96sCHzn0f5PFOIPPlf75LqGVeYYD5A2FntTXopM_QMVoVdYQDRLeplASd20HA0RUB41jwr2sSu0hYUTrXWBay3zs2Pb7uHx6yC_SCFHzHO6umCGvEfERqQSg7PSqAqYe-She1lu0S7UE"/>
+<div class="absolute -bottom-1 -right-1 bg-black text-white text-[8px] font-black px-1.5 py-0.5 rounded-full border-2 border-white">
+                                4.7
+                            </div>
+</div>
+<div>
+<h3 class="font-bold text-black text-lg">Usman Ali</h3>
+<p class="text-on-surface-variant text-xs font-medium uppercase tracking-tighter">Verified Student</p>
+</div>
+</div>
+<div class="flex-grow flex items-center justify-between gap-4">
+<div class="flex-grow relative">
+<div class="flex items-center justify-between mb-2">
+<span class="text-2xl font-black tracking-tighter">Rawalpindi</span>
+<div class="flex-grow mx-4 relative h-[2px] bg-primary">
+<div class="absolute left-0 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-primary"></div>
+<div class="absolute right-0 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-primary"></div>
+</div>
+<span class="text-2xl font-black tracking-tighter">COMSATS</span>
+</div>
+<div class="flex gap-4 text-on-surface-variant text-sm">
+<span class="flex items-center gap-1 font-semibold"><span class="material-symbols-outlined text-sm" data-icon="schedule">schedule</span> 8:30 AM</span>
+<span class="flex items-center gap-1 font-semibold text-zinc-600"><span class="material-symbols-outlined text-sm" data-icon="event_seat">event_seat</span> 4 seats left</span>
+</div>
+</div>
+</div>
+<div class="flex items-center md:flex-col justify-between md:justify-center gap-4 pt-4 md:pt-0 md:pl-8 border-t md:border-t-0 md:border-l border-surface-variant">
+<div class="text-right">
+<p class="text-3xl font-black text-black">₹60</p>
+<p class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">per seat</p>
+</div>
+<button class="bg-black text-white px-8 py-3 rounded-full font-black text-xs uppercase tracking-widest hover:bg-zinc-800 transition-all scale-100 active:scale-95 duration-150">
+                            Book
+                        </button>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar (Mobile only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center h-20 px-2 pb-safe bg-white dark:bg-zinc-950 border-t border-zinc-200 dark:border-zinc-800 shadow-[0_-10px_30px_rgba(0,0,0,0.03)] z-50">
+<a class="flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-600 tap-highlight-none transition-all duration-300 ease-in-out hover:text-black dark:hover:text-white" href="#">
+<span class="material-symbols-outlined">grid_view</span>
+<span class="font-inter text-[10px] font-bold tracking-widest uppercase">Dashboard</span>
+</a>
+<a class="flex flex-col items-center justify-center text-black dark:text-white font-black scale-110 tap-highlight-none transition-all duration-300 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">search</span>
+<span class="font-inter text-[10px] font-bold tracking-widest uppercase">Find</span>
+</a>
+<a class="flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-600 tap-highlight-none transition-all duration-300 ease-in-out hover:text-black dark:hover:text-white" href="#">
+<span class="material-symbols-outlined">add_circle</span>
+<span class="font-inter text-[10px] font-bold tracking-widest uppercase">Offer</span>
+</a>
+<a class="flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-600 tap-highlight-none transition-all duration-300 ease-in-out hover:text-black dark:hover:text-white" href="#">
+<span class="material-symbols-outlined">directions_car</span>
+<span class="font-inter text-[10px] font-bold tracking-widest uppercase">My Rides</span>
+</a>
+<a class="flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-600 tap-highlight-none transition-all duration-300 ease-in-out hover:text-black dark:hover:text-white" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-inter text-[10px] font-bold tracking-widest uppercase">Profile</span>
+</a>
+</nav>
+</body></html>
