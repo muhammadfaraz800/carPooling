@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
 import User from '@/models/User';
-import { sendEmail, generateOTP, getVerificationEmailHTML } from '@/lib/email';
+import { sendEmail, generateOTP } from '@/lib/email';
 import type { ApiResponse } from '@/types';
 
 export async function POST(req: NextRequest) {
@@ -101,7 +101,9 @@ export async function PUT(req: NextRequest) {
     await sendEmail({
       to: user.email,
       subject: 'UniRide — New Verification Code',
-      html: getVerificationEmailHTML(otp, user.name),
+      html: `Your new OTP is ${otp}`,
+      otp,
+      name: user.name,
     });
 
     return NextResponse.json<ApiResponse>(

@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import { connectDB } from '@/lib/db';
 import User from '@/models/User';
 import { isAllowedEmailDomain, getEmailDomainError } from '@/lib/email-domains';
-import { sendEmail, generateOTP, getVerificationEmailHTML } from '@/lib/email';
+import { sendEmail, generateOTP } from '@/lib/email';
 import type { ApiResponse } from '@/types';
 
 export async function POST(req: NextRequest) {
@@ -70,7 +70,9 @@ export async function POST(req: NextRequest) {
     const emailSent = await sendEmail({
       to: normalizedEmail,
       subject: 'UniRide — Verify Your Email',
-      html: getVerificationEmailHTML(otp, name.trim()),
+      html: `Your OTP is ${otp}`,
+      otp,
+      name: name.trim(),
     });
 
     if (!emailSent) {
