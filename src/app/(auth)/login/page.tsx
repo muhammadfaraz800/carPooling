@@ -68,6 +68,7 @@ export default function LoginPage() {
               value={regNumber}
               onChange={(e) => setRegNumber(e.target.value.toUpperCase())}
               required
+              maxLength={12}
               autoComplete="username"
               style={{ paddingRight: '210px' }}
             />

@@ -128,6 +128,7 @@ export default function RegisterPage() {
               value={form.regNumber}
               onChange={(e) => updateField('regNumber', e.target.value.toUpperCase())}
               required
+              maxLength={12}
               style={{ paddingRight: '210px' }}
             />
             <span style={{ position: 'absolute', right: '16px', top: '50%', transform: 'translateY(-50%)', color: '#737373', fontSize: '14px', pointerEvents: 'none', userSelect: 'none' }}>

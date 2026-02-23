@@ -121,7 +121,12 @@ function VerifyOTPContent() {
       <p style={{ color: 'var(--muted-foreground)', fontSize: '14px', marginBottom: '24px', textAlign: 'center' }}>
         Enter the 6-digit code sent to
         <br />
-        <span style={{ color: 'var(--primary)', fontWeight: 600 }}>{email}</span>
+        <span style={{ color: 'var(--primary)', fontWeight: 700 }}>
+          {email.split('@')[0]?.toUpperCase()}
+        </span>
+        <span style={{ color: 'var(--muted-foreground)' }}>
+          @{email.split('@')[1] || 'isbstudent.comsats.edu.pk'}
+        </span>
       </p>
 
       {error && (
