@@ -7,7 +7,7 @@ import Link from 'next/link';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState('');
+  const [regNumber, setRegNumber] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -19,7 +19,7 @@ export default function LoginPage() {
 
     try {
       const result = await signIn('credentials', {
-        email: email.toLowerCase().trim(),
+        email: `${regNumber.toLowerCase().trim()}@isbstudent.comsats.edu.pk`,
         password,
         redirect: false,
       });
@@ -55,20 +55,26 @@ export default function LoginPage() {
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         <div>
           <label
-            htmlFor="login-email"
+            htmlFor="login-reg"
             style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px', color: 'var(--muted-foreground)' }}
           >
-            University Email
+            Registration Number
           </label>
-          <input
-            id="login-email"
-            type="email"
-            placeholder="you@isbstudent.comsats.edu.pk"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoComplete="email"
-          />
+          <div style={{ position: 'relative' }}>
+            <input
+              id="login-reg"
+              type="text"
+              placeholder="FA23-BSC-001"
+              value={regNumber}
+              onChange={(e) => setRegNumber(e.target.value.toUpperCase())}
+              required
+              autoComplete="username"
+              style={{ paddingRight: '210px' }}
+            />
+            <span style={{ position: 'absolute', right: '16px', top: '50%', transform: 'translateY(-50%)', color: '#737373', fontSize: '14px', pointerEvents: 'none', userSelect: 'none' }}>
+              @isbstudent.comsats.edu.pk
+            </span>
+          </div>
         </div>
 
         <div>

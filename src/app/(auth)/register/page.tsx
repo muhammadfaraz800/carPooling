@@ -8,7 +8,7 @@ export default function RegisterPage() {
   const router = useRouter();
   const [form, setForm] = useState({
     name: '',
-    email: '',
+    regNumber: '',
     phone: '',
     password: '',
     confirmPassword: '',
@@ -53,12 +53,14 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
+      const fullEmail = `${form.regNumber.toLowerCase().trim()}@isbstudent.comsats.edu.pk`;
+
       const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: form.name,
-          email: form.email,
+          email: fullEmail,
           phone: form.phone,
           password: form.password,
           role: form.role,
@@ -73,7 +75,7 @@ export default function RegisterPage() {
       }
 
       // Redirect to verify page with email
-      router.push(`/verify?email=${encodeURIComponent(form.email)}`);
+      router.push(`/verify?email=${encodeURIComponent(fullEmail)}`);
     } catch {
       setError('Something went wrong. Please try again.');
     } finally {
@@ -115,21 +117,23 @@ export default function RegisterPage() {
         </div>
 
         <div>
-          <label htmlFor="reg-email" style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px', color: 'var(--muted-foreground)' }}>
-            University Email
+          <label htmlFor="reg-number" style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px', color: 'var(--muted-foreground)' }}>
+            Registration Number
           </label>
-          <input
-            id="reg-email"
-            type="email"
-            placeholder="you@isbstudent.comsats.edu.pk"
-            value={form.email}
-            onChange={(e) => updateField('email', e.target.value)}
-            required
-            autoComplete="email"
-          />
-          <p style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '4px' }}>
-            Only @isbstudent.comsats.edu.pk emails are accepted
-          </p>
+          <div style={{ position: 'relative' }}>
+            <input
+              id="reg-number"
+              type="text"
+              placeholder="FA23-BSC-001"
+              value={form.regNumber}
+              onChange={(e) => updateField('regNumber', e.target.value.toUpperCase())}
+              required
+              style={{ paddingRight: '210px' }}
+            />
+            <span style={{ position: 'absolute', right: '16px', top: '50%', transform: 'translateY(-50%)', color: '#737373', fontSize: '14px', pointerEvents: 'none', userSelect: 'none' }}>
+              @isbstudent.comsats.edu.pk
+            </span>
+          </div>
         </div>
 
         <div>
