@@ -168,7 +168,7 @@ export default function ProfilePage() {
             </div>
             <div>
               <label htmlFor="profile-phone" style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px', color: 'var(--muted-foreground)' }}>Phone</label>
-              <input id="profile-phone" value={profileForm.phone} onChange={(e) => setProfileForm((p) => ({ ...p, phone: e.target.value }))} />
+              <input id="profile-phone" type="tel" maxLength={11} value={profileForm.phone} onChange={(e) => setProfileForm((p) => ({ ...p, phone: e.target.value.replace(/\D/g, '').slice(0, 11) }))} />
             </div>
             <div style={{ display: 'flex', gap: '8px' }}>
               <button type="submit" className="btn btn-primary" disabled={loading} style={{ flex: 1 }}>

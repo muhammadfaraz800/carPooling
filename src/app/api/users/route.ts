@@ -74,7 +74,12 @@ export async function PUT(req: NextRequest) {
     }
 
     if (name) user.name = name.trim();
-    if (phone) user.phone = phone.trim();
+    if (phone) {
+      if (!/^03\d{9}$/.test(phone.trim())) {
+        return NextResponse.json<ApiResponse>({ success: false, error: 'Phone number must be exactly 11 digits starting with 03' }, { status: 400 });
+      }
+      user.phone = phone.trim();
+    }
     await user.save();
 
     return NextResponse.json<ApiResponse>({

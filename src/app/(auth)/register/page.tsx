@@ -159,8 +159,9 @@ export default function RegisterPage() {
             type="tel"
             placeholder="03001234567"
             value={form.phone}
-            onChange={(e) => updateField('phone', e.target.value)}
+            onChange={(e) => updateField('phone', e.target.value.replace(/\D/g, '').slice(0, 11))}
             required
+            maxLength={11}
             autoComplete="tel"
           />
         </div>

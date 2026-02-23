@@ -19,6 +19,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Validate phone number
+    if (!/^03\d{9}$/.test(phone.trim())) {
+      return NextResponse.json<ApiResponse>(
+        { success: false, error: 'Phone number must be exactly 11 digits starting with 03 (e.g., 03321234578)' },
+        { status: 400 }
+      );
+    }
+
     // Validate email domain
     const normalizedEmail = email.toLowerCase().trim();
     if (!isAllowedEmailDomain(normalizedEmail)) {
