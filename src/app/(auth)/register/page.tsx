@@ -21,6 +21,23 @@ export default function RegisterPage() {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
+  const formatRegNumber = (newVal: string, currentVal: string) => {
+    let cleanVal = newVal.toUpperCase();
+    if (currentVal.endsWith('-') && cleanVal === currentVal.slice(0, -1)) {
+      cleanVal = cleanVal.slice(0, -1);
+    }
+    cleanVal = cleanVal.replace(/[^A-Z0-9]/g, '');
+    
+    let formatted = cleanVal;
+    if (cleanVal.length > 4) {
+      formatted = cleanVal.slice(0, 4) + '-' + cleanVal.slice(4);
+    }
+    if (cleanVal.length > 7) {
+      formatted = cleanVal.slice(0, 4) + '-' + cleanVal.slice(4, 7) + '-' + cleanVal.slice(7, 10);
+    }
+    return formatted;
+  };
+
   const getPasswordStrength = (): { level: number; label: string; color: string } => {
     const p = form.password;
     if (!p) return { level: 0, label: '', color: '' };
@@ -126,7 +143,7 @@ export default function RegisterPage() {
               type="text"
               placeholder="FA23-BSC-001"
               value={form.regNumber}
-              onChange={(e) => updateField('regNumber', e.target.value.toUpperCase())}
+              onChange={(e) => updateField('regNumber', formatRegNumber(e.target.value, form.regNumber))}
               required
               maxLength={12}
               style={{ paddingRight: '210px' }}

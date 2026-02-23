@@ -12,6 +12,24 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
+  const formatRegNumber = (newVal: string, currentVal: string) => {
+    let cleanVal = newVal.toUpperCase();
+    // Handle backspace on auto-inserted hyphens
+    if (currentVal.endsWith('-') && cleanVal === currentVal.slice(0, -1)) {
+      cleanVal = cleanVal.slice(0, -1);
+    }
+    cleanVal = cleanVal.replace(/[^A-Z0-9]/g, '');
+    
+    let formatted = cleanVal;
+    if (cleanVal.length > 4) {
+      formatted = cleanVal.slice(0, 4) + '-' + cleanVal.slice(4);
+    }
+    if (cleanVal.length > 7) {
+      formatted = cleanVal.slice(0, 4) + '-' + cleanVal.slice(4, 7) + '-' + cleanVal.slice(7, 10);
+    }
+    return formatted;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -66,7 +84,7 @@ export default function LoginPage() {
               type="text"
               placeholder="FA23-BSC-001"
               value={regNumber}
-              onChange={(e) => setRegNumber(e.target.value.toUpperCase())}
+              onChange={(e) => setRegNumber(formatRegNumber(e.target.value, regNumber))}
               required
               maxLength={12}
               autoComplete="username"
