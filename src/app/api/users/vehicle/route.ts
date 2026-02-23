@@ -33,6 +33,7 @@ export async function POST(req: NextRequest) {
 
     // Check for existing vehicle
     let vehicle = await Vehicle.findOne({ owner: userId });
+    const isUpdate = !!vehicle;
 
     if (vehicle) {
       // Update existing
@@ -65,7 +66,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json<ApiResponse>({
       success: true,
-      message: vehicle ? 'Vehicle updated successfully' : 'Vehicle registered successfully',
+      message: isUpdate ? 'Vehicle updated successfully' : 'Vehicle registered successfully',
       data: { vehicle },
     });
   } catch (error) {
