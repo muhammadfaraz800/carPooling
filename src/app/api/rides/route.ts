@@ -21,17 +21,24 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    // Check if user has a registered vehicle
-    const vehicle = await Vehicle.findOne({ owner: user._id });
-    if (!vehicle) {
+    const body = await req.json();
+    const { source, destination, departureTime, availableSeats, vehicleId } = body;
+
+    if (!vehicleId) {
       return NextResponse.json(
-        { error: 'You must register a vehicle before offering rides. Go to Profile → Register Vehicle.' },
+        { error: 'Please select which vehicle you are riding.' },
         { status: 400 }
       );
     }
 
-    const body = await req.json();
-    const { source, destination, departureTime, availableSeats } = body;
+    // Find the specific vehicle (must belong to this user)
+    const vehicle = await Vehicle.findOne({ _id: vehicleId, owner: userId });
+    if (!vehicle) {
+      return NextResponse.json(
+        { error: 'Vehicle not found. Register a vehicle on your Profile first.' },
+        { status: 400 }
+      );
+    }
 
     if (!source?.lat || !source?.lng || !destination?.lat || !destination?.lng) {
       return NextResponse.json(
@@ -47,9 +54,15 @@ export async function POST(req: Request) {
       );
     }
 
-    // Enforce seat limit based on vehicle type
-    const maxSeats = vehicle.type === 'bike' ? 1 : vehicle.seats;
-    const seats = Math.min(Math.max(1, Number(availableSeats) || 1), maxSeats);
+    // Enforce seat limit: available = total - 1 (driver occupies one seat)
+    const maxAvailable = vehicle.seats - 1;
+    if (maxAvailable <= 0) {
+      return NextResponse.json(
+        { error: 'This vehicle has no passenger seats available.' },
+        { status: 400 }
+      );
+    }
+    const seats = Math.min(Math.max(1, Number(availableSeats) || 1), maxAvailable);
 
     // Calculate rough distance using Haversine formula (km)
     const R = 6371;
@@ -67,8 +80,7 @@ export async function POST(req: Request) {
     // Rough duration estimate (avg 40 km/h in Pakistani urban traffic)
     const estimatedDuration = Math.round((distanceKm / 40) * 60);
 
-    // Cost calculation: base fuel price per km divided among riders
-    // Using a baseline fuel price of PKR 275/L (configurable later by admin)
+    // Cost calculation
     const fuelPricePerLiter = 275;
     const maintenanceCostPerKm = 3;
     const fuelCostPerKm = fuelPricePerLiter / (vehicle.avgKmPerLiter || 14);
@@ -79,7 +91,7 @@ export async function POST(req: Request) {
       vehicle: vehicle._id,
       source: {
         type: 'Point',
-        coordinates: [source.lng, source.lat], // GeoJSON is [lng, lat]
+        coordinates: [source.lng, source.lat],
         address: source.address || '',
       },
       destination: {
@@ -119,7 +131,7 @@ export async function POST(req: Request) {
   }
 }
 
-// GET /api/rides — List active rides (with optional geospatial search)
+// GET /api/rides — List active rides with filters
 export async function GET(req: Request) {
   try {
     const session = await auth();
@@ -132,32 +144,69 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const lat = searchParams.get('lat');
     const lng = searchParams.get('lng');
+    const destLat = searchParams.get('destLat');
+    const destLng = searchParams.get('destLng');
     const radiusKm = Number(searchParams.get('radius') || 10);
+    const date = searchParams.get('date'); // YYYY-MM-DD
+    const showAll = searchParams.get('all') === 'true';
 
-    let query: any = {
+    // Base query: only future rides with available seats > 0
+    const query: any = {
       status: { $in: ['scheduled', 'active'] },
       departureTime: { $gte: new Date() },
+      availableSeats: { $gt: 0 },
     };
 
-    // If lat/lng provided, use geospatial $near query
-    if (lat && lng) {
+    // Date filter: rides departing on a specific day
+    if (date) {
+      const dayStart = new Date(date);
+      const dayEnd = new Date(date);
+      dayEnd.setDate(dayEnd.getDate() + 1);
+      query.departureTime = { $gte: dayStart, $lt: dayEnd };
+    }
+
+    // Origin proximity filter
+    if (lat && lng && !showAll) {
       query['source'] = {
         $near: {
           $geometry: {
             type: 'Point',
             coordinates: [parseFloat(lng), parseFloat(lat)],
           },
-          $maxDistance: radiusKm * 1000, // Convert km to meters
+          $maxDistance: radiusKm * 1000,
         },
       };
     }
 
-    const rides = await Ride.find(query)
+    let rides = await Ride.find(query)
       .populate('driver', 'name gender rating profileImage')
-      .populate('vehicle', 'make model type color seats licensePlate')
+      .populate('vehicle', 'make model type color seats licensePlate fuelType')
       .sort({ departureTime: 1 })
       .limit(50)
       .lean();
+
+    // Post-query: destination proximity filter (can't do two $near in one query)
+    if (destLat && destLng) {
+      const dLat = parseFloat(destLat);
+      const dLng = parseFloat(destLng);
+      const maxDistKm = radiusKm;
+
+      rides = rides.filter((ride: any) => {
+        const [rLng, rLat] = ride.destination.coordinates;
+        // Haversine
+        const R = 6371;
+        const dLatR = ((rLat - dLat) * Math.PI) / 180;
+        const dLonR = ((rLng - dLng) * Math.PI) / 180;
+        const a =
+          Math.sin(dLatR / 2) * Math.sin(dLatR / 2) +
+          Math.cos((dLat * Math.PI) / 180) *
+            Math.cos((rLat * Math.PI) / 180) *
+            Math.sin(dLonR / 2) *
+            Math.sin(dLonR / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return R * c <= maxDistKm;
+      });
+    }
 
     return NextResponse.json({ rides });
   } catch (error: any) {

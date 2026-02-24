@@ -1,16 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { MapPin, Navigation, CalendarClock, Users, Car, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { MapPin, Navigation, CalendarClock, Users, Car, CheckCircle2, AlertCircle, Loader2, ChevronDown, Bike, ShieldAlert } from "lucide-react";
 import DynamicLocationPicker from "@/components/maps/DynamicLocationPicker";
 import { motion, AnimatePresence } from "framer-motion";
+import Link from "next/link";
 
 interface GeoLocation {
   lat: number;
   lng: number;
   address: string;
+}
+
+interface VehicleData {
+  _id: string;
+  make: string;
+  model: string;
+  type: string;
+  color: string;
+  seats: number;
+  licensePlate: string;
 }
 
 export default function OfferRidePage() {
@@ -20,22 +31,55 @@ export default function OfferRidePage() {
   const [source, setSource] = useState<GeoLocation | null>(null);
   const [destination, setDestination] = useState<GeoLocation | null>(null);
   
-  // Default to 1 hour from now
   const defaultTime = new Date(Date.now() + 3600000).toISOString().slice(0, 16);
   const [departureTime, setDepartureTime] = useState(defaultTime);
   const [availableSeats, setAvailableSeats] = useState("1");
+  
+  const [vehicles, setVehicles] = useState<VehicleData[]>([]);
+  const [selectedVehicle, setSelectedVehicle] = useState<VehicleData | null>(null);
+  const [loadingVehicles, setLoadingVehicles] = useState(true);
   
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
 
-  // If not logged in or doesn't have a role, don't break but might redirect
-  const userRole = (session?.user as any)?.role || "passenger";
+  // Fetch user's vehicles on mount
+  useEffect(() => {
+    async function fetchVehicles() {
+      try {
+        const res = await fetch("/api/users/vehicle");
+        const data = await res.json();
+        if (data.success && data.data?.vehicles?.length > 0) {
+          setVehicles(data.data.vehicles);
+          // Auto-select first vehicle
+          const first = data.data.vehicles[0];
+          setSelectedVehicle(first);
+          setAvailableSeats(String(Math.max(1, first.seats - 1)));
+        }
+      } catch { }
+      finally { setLoadingVehicles(false); }
+    }
+    fetchVehicles();
+  }, []);
+
+  // When vehicle selection changes, update available seats default
+  const handleVehicleChange = (vehicleId: string) => {
+    const v = vehicles.find(v => v._id === vehicleId);
+    if (v) {
+      setSelectedVehicle(v);
+      setAvailableSeats(String(Math.max(1, v.seats - 1)));
+    }
+  };
 
   const handleCreateRide = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     
+    if (!selectedVehicle) {
+      setError("Please select a vehicle.");
+      return;
+    }
+
     if (!source || !destination) {
       setError("Please select both your exact Origin and Destination on the maps.");
       return;
@@ -43,11 +87,6 @@ export default function OfferRidePage() {
     
     if (new Date(departureTime) <= new Date()) {
       setError("Departure time must be strictly in the future.");
-      return;
-    }
-    
-    if (Number(availableSeats) < 1) {
-      setError("You must offer at least 1 seat.");
       return;
     }
 
@@ -61,7 +100,8 @@ export default function OfferRidePage() {
           source,
           destination,
           departureTime,
-          availableSeats: Number(availableSeats)
+          availableSeats: Number(availableSeats),
+          vehicleId: selectedVehicle._id,
         }),
       });
       
@@ -73,7 +113,7 @@ export default function OfferRidePage() {
       
       setSuccess(true);
       setTimeout(() => {
-        router.push("/rides"); // Redirect to the live tracking page later
+        router.push("/rides");
       }, 2000);
       
     } catch (err: any) {
@@ -82,6 +122,39 @@ export default function OfferRidePage() {
       setLoading(false);
     }
   };
+
+  const maxAvailableSeats = selectedVehicle ? Math.max(1, selectedVehicle.seats - 1) : 1;
+
+  // Gate: No vehicles → show blocker
+  if (!loadingVehicles && vehicles.length === 0) {
+    return (
+      <div className="animate-fade-in-up p-6 md:p-12 max-w-2xl mx-auto">
+        <div className="bg-surface rounded-3xl p-10 lg:p-14 shadow-ambient border border-border/40 flex flex-col items-center text-center">
+          <div className="w-20 h-20 bg-background rounded-full flex items-center justify-center mb-8 shadow-sm border border-border">
+            <ShieldAlert className="w-10 h-10 text-muted-foreground" />
+          </div>
+          <h1 className="text-3xl font-black tracking-tight mb-3">Vehicle Required</h1>
+          <p className="text-muted-foreground font-medium text-base max-w-md mb-10 text-balance">
+            You need to register at least one vehicle before you can offer rides to other students.
+          </p>
+          <Link
+            href="/profile"
+            className="tap-snappy bg-primary text-primary-foreground px-10 py-4 rounded-2xl font-bold text-base hover:opacity-90 transition-all shadow-lg shadow-primary/20"
+          >
+            Go to Profile → Register Vehicle
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (loadingVehicles) {
+    return (
+      <div className="flex items-center justify-center p-20">
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   return (
     <div className="animate-fade-in-up p-4 md:p-8 max-w-5xl mx-auto w-full">
@@ -93,7 +166,7 @@ export default function OfferRidePage() {
           Offer a Ride
         </h1>
         <p className="text-muted-foreground text-lg md:text-xl font-medium max-w-2xl">
-          Broadcast your route, share the commute costs, and help fellow students get to campus seamlessly.
+          Broadcast your route, share the commute costs, and help fellow students get to campus.
         </p>
       </div>
 
@@ -156,8 +229,44 @@ export default function OfferRidePage() {
             </div>
           </div>
 
-          {/* Right Column: Ride Details & Submit */}
+          {/* Right Column: Vehicle + Ride Details */}
           <div className="lg:col-span-4 sticky top-10 flex flex-col gap-8">
+            {/* Vehicle Selector */}
+            <div className="bg-surface rounded-3xl p-6 sm:p-8 shadow-ambient border border-border/40">
+              <h3 className="text-xl font-bold tracking-tight mb-5">Vehicle</h3>
+              <div className="relative">
+                <select
+                  value={selectedVehicle?._id || ""}
+                  onChange={(e) => handleVehicleChange(e.target.value)}
+                  className="w-full bg-background border border-border rounded-xl px-4 py-3.5 text-sm font-semibold focus:ring-2 focus:ring-primary outline-none appearance-none pr-10"
+                >
+                  {vehicles.map((v) => (
+                    <option key={v._id} value={v._id}>
+                      {v.make} {v.model} ({v.type === 'bike' ? '🏍️' : '🚗'} {v.licensePlate})
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+              </div>
+
+              {selectedVehicle && (
+                <div className="mt-4 flex items-center gap-3 px-3 py-2.5 bg-background rounded-xl border border-border/50">
+                  {selectedVehicle.type === 'bike' ? (
+                    <Bike className="w-5 h-5 text-primary shrink-0" />
+                  ) : (
+                    <Car className="w-5 h-5 text-primary shrink-0" />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold truncate">{selectedVehicle.color} {selectedVehicle.make} {selectedVehicle.model}</p>
+                    <p className="text-xs text-muted-foreground font-medium">
+                      {selectedVehicle.seats} total seat{selectedVehicle.seats > 1 ? 's' : ''} · {maxAvailableSeats} for passengers
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Ride Parameters */}
             <div className="bg-surface rounded-3xl p-6 sm:p-8 shadow-ambient border border-border/40">
               <h3 className="text-xl font-bold tracking-tight mb-6">Ride Parameters</h3>
               
@@ -177,25 +286,27 @@ export default function OfferRidePage() {
                 
                 <div>
                   <label className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-2 flex items-center gap-2">
-                    <Users className="w-4 h-4" /> Available Seats
+                    <Users className="w-4 h-4" /> Passenger Seats
                   </label>
                   <input
                     type="number"
                     min="1"
-                    max="8"
+                    max={maxAvailableSeats}
                     value={availableSeats}
                     onChange={(e) => setAvailableSeats(e.target.value)}
                     className="w-full bg-background border border-border rounded-xl px-4 py-3.5 text-sm font-semibold focus:ring-2 focus:ring-primary outline-none"
                     required
                   />
-                  <p className="text-xs text-muted-foreground mt-2 font-medium">Bikes are physically constrained to 1 seat internally.</p>
+                  <p className="text-xs text-muted-foreground mt-2 font-medium">
+                    Max {maxAvailableSeats} (1 seat reserved for driver).
+                  </p>
                 </div>
               </div>
             </div>
 
             <button
               type="submit"
-              disabled={loading || !source || !destination}
+              disabled={loading || !source || !destination || !selectedVehicle}
               className="tap-snappy w-full py-5 rounded-2xl bg-primary text-primary-foreground font-black text-lg tracking-wide hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 transition-all shadow-lg shadow-primary/20"
             >
               {loading ? (
@@ -204,15 +315,6 @@ export default function OfferRidePage() {
                 <>Broadcast Ride <Navigation className="w-5 h-5 fill-current" /></>
               )}
             </button>
-            
-            {userRole === "passenger" && (
-              <div className="bg-background border border-border p-4 rounded-xl text-center shadow-sm">
-                <p className="text-sm font-bold text-muted-foreground">Notice</p>
-                <p className="text-xs font-medium text-muted-foreground mt-1 text-balance">
-                  You are currently marked as a Passenger. You will need a registered Vehicle profile before the system allows you to broadcast.
-                </p>
-              </div>
-            )}
           </div>
 
         </form>

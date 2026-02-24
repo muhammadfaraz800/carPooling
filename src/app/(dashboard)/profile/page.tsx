@@ -3,22 +3,31 @@
 import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { motion, AnimatePresence } from "framer-motion";
-import { User, ShieldCheck, Car, LogOut, Loader2, Save, X, Edit2 } from "lucide-react";
+import { User, ShieldCheck, Car, Loader2, Save, X, Edit2, Bike, Palette, Calendar, Hash, Fuel, Users, Trash2, Plus } from "lucide-react";
+
+interface VehicleData {
+  _id?: string;
+  make: string; model: string; year: string | number; color: string;
+  licensePlate: string; fuelType: string; type: string; seats: string | number; avgKmPerLiter?: string | number;
+}
 
 interface VehicleForm {
   make: string; model: string; year: string; color: string;
-  licensePlate: string; fuelType: string; type: string; seats: string; avgKmPerLiter?: string;
+  licensePlate: string; fuelType: string; type: string; seats: string;
 }
+
+const emptyForm: VehicleForm = {
+  make: "", model: "", year: "", color: "",
+  licensePlate: "", fuelType: "petrol", type: "car", seats: "",
+};
 
 export default function ProfilePage() {
   const { data: session } = useSession();
   const [editing, setEditing] = useState(false);
   const [profileForm, setProfileForm] = useState({ name: "", phone: "", gender: "" });
-  const [vehicleForm, setVehicleForm] = useState<VehicleForm>({
-    make: "", model: "", year: "", color: "",
-    licensePlate: "", fuelType: "petrol", type: "car", seats: "",
-  });
-  const [vehicle, setVehicle] = useState<VehicleForm | null>(null);
+  const [vehicleForm, setVehicleForm] = useState<VehicleForm>({ ...emptyForm });
+  const [vehicles, setVehicles] = useState<VehicleData[]>([]);
+  const [editingVehicleId, setEditingVehicleId] = useState<string | null>(null);
   const [showVehicle, setShowVehicle] = useState(false);
   const [message, setMessage] = useState({ type: "", text: "" });
   const [loading, setLoading] = useState(false);
@@ -31,15 +40,8 @@ export default function ProfilePage() {
       const data = await res.json();
       if (data.success) {
         setProfileForm({ name: data.data.user.name, phone: data.data.user.phone, gender: data.data.user.gender || "prefer_not_to_say" });
-        if (data.data.vehicle) {
-          setVehicle(data.data.vehicle);
-          setVehicleForm({
-            make: data.data.vehicle.make || "", model: data.data.vehicle.model || "",
-            year: data.data.vehicle.year?.toString() || "", color: data.data.vehicle.color || "",
-            licensePlate: data.data.vehicle.licensePlate || "", fuelType: data.data.vehicle.fuelType || "petrol",
-            type: data.data.vehicle.type || "car", seats: data.data.vehicle.seats?.toString() || "",
-            avgKmPerLiter: data.data.vehicle.avgKmPerLiter?.toString() || "",
-          });
+        if (data.data.vehicles && data.data.vehicles.length > 0) {
+          setVehicles(data.data.vehicles);
         }
       }
     } catch { }
@@ -68,6 +70,21 @@ export default function ProfilePage() {
     }
   };
 
+  const openAddVehicle = () => {
+    setEditingVehicleId(null);
+    setVehicleForm({ ...emptyForm });
+    setShowVehicle(true);
+  };
+
+  const openEditVehicle = (v: VehicleData) => {
+    setEditingVehicleId(v._id || null);
+    setVehicleForm({
+      make: v.make, model: v.model, year: String(v.year), color: v.color,
+      licensePlate: v.licensePlate, fuelType: v.fuelType, type: v.type, seats: String(v.seats),
+    });
+    setShowVehicle(true);
+  };
+
   const handleVehicleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -77,18 +94,39 @@ export default function ProfilePage() {
         body: JSON.stringify({
           ...vehicleForm,
           year: parseInt(vehicleForm.year), seats: parseInt(vehicleForm.seats),
+          ...(editingVehicleId ? { vehicleId: editingVehicleId } : {}),
         }),
       });
       const data = await res.json();
       if (data.success) {
-        setMessage({ type: "success", text: "Vehicle saved! You are now a driver." });
-        setVehicle(data.data.vehicle);
+        setMessage({ type: "success", text: editingVehicleId ? "Vehicle updated!" : "Vehicle registered! You are now a driver." });
         setShowVehicle(false);
+        fetchProfile(); // Refresh vehicles list
       } else {
         setMessage({ type: "error", text: data.error });
       }
     } catch {
       setMessage({ type: "error", text: "Failed to save vehicle." });
+    } finally {
+      setLoading(false);
+      setTimeout(() => setMessage({ type: "", text: "" }), 3000);
+    }
+  };
+
+  const handleDeleteVehicle = async (vehicleId: string) => {
+    if (!confirm("Remove this vehicle? This cannot be undone.")) return;
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/users/vehicle?id=${vehicleId}`, { method: "DELETE" });
+      const data = await res.json();
+      if (data.success) {
+        setMessage({ type: "success", text: "Vehicle removed." });
+        fetchProfile();
+      } else {
+        setMessage({ type: "error", text: data.error });
+      }
+    } catch {
+      setMessage({ type: "error", text: "Failed to delete vehicle." });
     } finally {
       setLoading(false);
       setTimeout(() => setMessage({ type: "", text: "" }), 3000);
@@ -103,7 +141,7 @@ export default function ProfilePage() {
       
       <header className="mb-10">
         <h1 className="text-4xl lg:text-5xl font-extrabold tracking-tight mb-3">Profile</h1>
-        <p className="text-muted-foreground font-medium text-lg">Manage your personal information and vehicle details.</p>
+        <p className="text-muted-foreground font-medium text-lg">Manage your personal information and vehicles.</p>
       </header>
 
       <AnimatePresence>
@@ -185,54 +223,85 @@ export default function ProfilePage() {
             </div>
         </div>
 
-        {/* Vehicle Section */}
-        <div className="lg:col-span-7 bg-surface rounded-3xl p-8 lg:p-10 shadow-ambient border border-border/40 flex flex-col">
-            <h3 className="text-xl font-bold mb-8 flex items-center gap-3">
-              <div className="w-10 h-10 bg-background rounded-xl flex items-center justify-center border border-border">
+        {/* Vehicles Section */}
+        <div className="lg:col-span-7 flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xl font-bold flex items-center gap-3">
+              <div className="w-10 h-10 bg-surface rounded-xl flex items-center justify-center border border-border shadow-sm">
                 <Car className="w-5 h-5 text-foreground" />
               </div>
-              Vehicle Details
+              My Vehicles
             </h3>
+            <button
+              onClick={openAddVehicle}
+              className="tap-snappy flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+            >
+              <Plus className="w-3.5 h-3.5" /> Add Vehicle
+            </button>
+          </div>
 
-            {vehicle ? (
-              <div className="space-y-8">
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                  {[
-                    { l: "Make & Model", v: `${vehicle.make} ${vehicle.model}` },
-                    { l: "Year", v: vehicle.year },
-                    { l: "Color", v: vehicle.color },
-                    { l: "Plate", v: vehicle.licensePlate.toUpperCase(), highlight: true },
-                    { l: "Type & Fuel", v: `${vehicle.type} (${vehicle.fuelType})`, capitalize: true },
-                    { l: "Est. km/L", v: `${vehicle.avgKmPerLiter || '--'} km/L` },
-                    { l: "Seats", v: vehicle.seats },
-                  ].map((item, i) => (
-                    <div key={i} className={`bg-background rounded-xl p-4 border border-border/50 flex flex-col justify-center ${item.highlight ? 'col-span-2 sm:col-span-1 border-primary/20 bg-primary/5' : ''}`}>
-                      <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-1.5">{item.l}</p>
-                      <p className={`font-semibold text-foreground ${item.capitalize ? 'capitalize' : ''} ${item.highlight ? 'text-lg font-mono tracking-wider text-primary' : 'text-base'}`}>
-                        {item.v}
-                      </p>
+          {vehicles.length > 0 ? (
+            <div className="space-y-3">
+              {vehicles.map((v) => (
+                <div key={v._id} className="bg-surface rounded-2xl p-4 sm:p-5 shadow-ambient border border-border/40 hover:border-primary/20 transition-all">
+                  {/* Header: Type icon + Name + Plate */}
+                  <div className="flex items-start justify-between gap-3 mb-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                        {v.type === 'bike' ? <Bike className="w-5 h-5" /> : <Car className="w-5 h-5" />}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-bold text-foreground text-sm truncate">{v.make} {v.model}</p>
+                        <p className="text-xs font-mono font-bold text-primary tracking-wider">{String(v.licensePlate).toUpperCase()}</p>
+                      </div>
                     </div>
-                  ))}
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button onClick={() => openEditVehicle(v)} className="tap-snappy w-8 h-8 rounded-lg bg-background border border-border flex items-center justify-center hover:border-primary transition-colors">
+                        <Edit2 className="w-3.5 h-3.5" />
+                      </button>
+                      <button onClick={() => v._id && handleDeleteVehicle(v._id)} className="tap-snappy w-8 h-8 rounded-lg bg-background border border-border flex items-center justify-center hover:border-destructive hover:text-destructive transition-colors">
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Compact Meta Row */}
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
+                    <span className="inline-flex items-center gap-1 bg-background rounded-md px-2 py-1 border border-border/50">
+                      <Palette className="w-3 h-3" /> <span className="capitalize">{v.color}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 bg-background rounded-md px-2 py-1 border border-border/50">
+                      <Calendar className="w-3 h-3" /> {v.year}
+                    </span>
+                    <span className="inline-flex items-center gap-1 bg-background rounded-md px-2 py-1 border border-border/50">
+                      <Fuel className="w-3 h-3" /> <span className="capitalize">{v.fuelType}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 bg-background rounded-md px-2 py-1 border border-border/50">
+                      <Users className="w-3 h-3" /> {v.seats} seat{Number(v.seats) > 1 ? 's' : ''}
+                    </span>
+                    {v.avgKmPerLiter && (
+                      <span className="inline-flex items-center gap-1 bg-background rounded-md px-2 py-1 border border-border/50">
+                        ⛽ {v.avgKmPerLiter} km/L
+                      </span>
+                    )}
+                  </div>
                 </div>
-                
-                <button onClick={() => setShowVehicle(true)} className="tap-snappy w-fit px-8 py-3.5 rounded-xl bg-background border border-border text-foreground font-bold text-sm hover:border-primary transition-all flex items-center justify-center gap-2">
-                  <Edit2 className="w-4 h-4" /> Update Vehicle
-                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="bg-surface rounded-3xl p-10 shadow-ambient border border-border/40 text-center flex flex-col items-center justify-center">
+              <div className="w-16 h-16 bg-background rounded-full flex items-center justify-center mb-6 shadow-sm border border-border">
+                <Car className="w-8 h-8 text-muted-foreground" />
               </div>
-            ) : (
-              <div className="text-center py-12 px-4 bg-background border border-border/50 rounded-2xl flex-1 flex flex-col items-center justify-center">
-                <div className="w-16 h-16 bg-surface rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm">
-                  <span className="text-3xl opacity-50">🚗</span>
-                </div>
-                <h4 className="text-lg font-bold mb-2">Become a Driver</h4>
-                <p className="text-muted-foreground text-sm max-w-sm mx-auto mb-8">
-                  Add your vehicle details to start offering rides and sharing your commute costs.
-                </p>
-                <button onClick={() => setShowVehicle(true)} className="tap-snappy bg-primary text-primary-foreground px-8 py-3.5 rounded-xl font-bold text-sm hover:opacity-90">
-                  Register Vehicle
-                </button>
-              </div>
-            )}
+              <h4 className="text-lg font-bold mb-2">Become a Driver</h4>
+              <p className="text-muted-foreground text-sm max-w-sm mx-auto mb-8">
+                Add your vehicle details to start offering rides and sharing your commute costs.
+              </p>
+              <button onClick={openAddVehicle} className="tap-snappy bg-primary text-primary-foreground px-8 py-3.5 rounded-xl font-bold text-sm hover:opacity-90">
+                Register Vehicle
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -253,7 +322,7 @@ export default function ProfilePage() {
                 <X className="w-4 h-4" />
               </button>
               
-              <h3 className="text-2xl font-bold mb-8">{vehicle ? "Update Vehicle" : "Register Vehicle"}</h3>
+              <h3 className="text-2xl font-bold mb-8">{editingVehicleId ? "Update Vehicle" : "Register Vehicle"}</h3>
               
               <form onSubmit={handleVehicleSave} className="space-y-5">
                 <div className="grid grid-cols-2 gap-4">
@@ -300,7 +369,7 @@ export default function ProfilePage() {
                       value={vehicleForm.type} 
                       onChange={(e) => {
                         const newType = e.target.value;
-                        setVehicleForm(v => ({...v, type: newType, seats: newType === 'bike' ? '1' : v.seats}));
+                        setVehicleForm(v => ({...v, type: newType, seats: newType === 'bike' ? '2' : v.seats}));
                       }} 
                       className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-primary outline-none appearance-none" required
                     >
@@ -313,14 +382,19 @@ export default function ProfilePage() {
                     <input 
                        type="number" 
                        min="1" 
-                       max={vehicleForm.type === 'bike' ? "1" : "8"} 
-                       placeholder={vehicleForm.type === 'bike' ? "1" : "4"} 
-                       value={vehicleForm.type === 'bike' ? '1' : vehicleForm.seats} 
+                       max={vehicleForm.type === 'bike' ? "2" : "8"} 
+                       placeholder={vehicleForm.type === 'bike' ? "2" : "4"} 
+                       value={vehicleForm.type === 'bike' ? '2' : vehicleForm.seats} 
                        onChange={(e) => setVehicleForm(v => ({...v, seats: e.target.value}))} 
                        disabled={vehicleForm.type === 'bike'}
                        className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-primary outline-none disabled:opacity-50" 
                        required 
                     />
+                    <p className="text-[10px] text-muted-foreground mt-1.5 font-medium">
+                      {vehicleForm.type === 'bike' 
+                        ? "Bikes: 2 seats (rider + 1 pillion)" 
+                        : "Including the driver's seat"}
+                    </p>
                   </div>
                 </div>
                 

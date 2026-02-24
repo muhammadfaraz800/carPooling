@@ -28,15 +28,12 @@ export async function GET() {
       );
     }
 
-    // Include vehicle if driver
-    let vehicle = null;
-    if (user.role === 'driver') {
-      vehicle = await Vehicle.findOne({ owner: user._id });
-    }
+    // Include all vehicles
+    const vehicles = await Vehicle.find({ owner: user._id }).sort({ createdAt: -1 });
 
     return NextResponse.json<ApiResponse>({
       success: true,
-      data: { user, vehicle },
+      data: { user, vehicle: vehicles[0] || null, vehicles },
     });
   } catch (error) {
     console.error('Get profile error:', error);

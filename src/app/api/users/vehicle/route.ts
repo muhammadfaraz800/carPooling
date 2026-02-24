@@ -5,7 +5,7 @@ import User from '@/models/User';
 import Vehicle from '@/models/Vehicle';
 import type { ApiResponse } from '@/types';
 
-// POST create or update vehicle (also sets role to driver)
+// POST create a new vehicle (or update existing by vehicleId)
 export async function POST(req: NextRequest) {
   try {
     const session = await auth();
@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { make, model, year, color, licensePlate, fuelType, type, seats } = body;
+    const { make, model, year, color, licensePlate, fuelType, type, seats, vehicleId } = body;
 
     // Validate required fields
     if (!make || !model || !year || !color || !licensePlate || !fuelType || !type || !seats) {
@@ -27,20 +27,27 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Hardcode baseline mileage and strictly enforce 1 seat for bikes
+    // Hardcode baseline mileage. Bike max seats=2, car unchanged.
     const computedAvgKmPerLiter = type === 'bike' ? 45 : 14;
-    const finalSeats = type === 'bike' ? 1 : seats;
+    const maxSeats = type === 'bike' ? 2 : 8;
+    const finalSeats = Math.min(Math.max(1, Number(seats)), maxSeats);
 
     await connectDB();
 
     const userId = (session.user as { id?: string }).id;
 
-    // Check for existing vehicle
-    let vehicle = await Vehicle.findOne({ owner: userId });
-    const isUpdate = !!vehicle;
+    let vehicle;
+    let isUpdate = false;
 
-    if (vehicle) {
-      // Update existing
+    if (vehicleId) {
+      // Update existing vehicle (must belong to this user)
+      vehicle = await Vehicle.findOne({ _id: vehicleId, owner: userId });
+      if (!vehicle) {
+        return NextResponse.json<ApiResponse>(
+          { success: false, error: 'Vehicle not found' },
+          { status: 404 }
+        );
+      }
       vehicle.make = make;
       vehicle.model = model;
       vehicle.year = year;
@@ -51,8 +58,9 @@ export async function POST(req: NextRequest) {
       vehicle.avgKmPerLiter = computedAvgKmPerLiter;
       vehicle.seats = finalSeats;
       await vehicle.save();
+      isUpdate = true;
     } else {
-      // Create new
+      // Create new vehicle
       vehicle = await Vehicle.create({
         owner: userId,
         make,
@@ -67,7 +75,7 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // Set user role to driver
+    // Set user role to driver (they have at least 1 vehicle now)
     await User.findByIdAndUpdate(userId, { role: 'driver' });
 
     return NextResponse.json<ApiResponse>({
@@ -78,7 +86,6 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error('Vehicle save error:', error);
     
-    // Handle duplicate license plate
     if ((error as { code?: number }).code === 11000) {
       return NextResponse.json<ApiResponse>(
         { success: false, error: 'A vehicle with this license plate already exists' },
@@ -93,7 +100,7 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// GET current user's vehicle
+// GET current user's vehicles (returns array)
 export async function GET() {
   try {
     const session = await auth();
@@ -106,14 +113,65 @@ export async function GET() {
 
     await connectDB();
     const userId = (session.user as { id?: string }).id;
-    const vehicle = await Vehicle.findOne({ owner: userId });
+    const vehicles = await Vehicle.find({ owner: userId }).sort({ createdAt: -1 });
 
     return NextResponse.json<ApiResponse>({
       success: true,
-      data: { vehicle },
+      data: { vehicles },
     });
   } catch (error) {
-    console.error('Get vehicle error:', error);
+    console.error('Get vehicles error:', error);
+    return NextResponse.json<ApiResponse>(
+      { success: false, error: 'Something went wrong' },
+      { status: 500 }
+    );
+  }
+}
+
+// DELETE a specific vehicle
+export async function DELETE(req: NextRequest) {
+  try {
+    const session = await auth();
+    if (!session?.user) {
+      return NextResponse.json<ApiResponse>(
+        { success: false, error: 'Not authenticated' },
+        { status: 401 }
+      );
+    }
+
+    const { searchParams } = new URL(req.url);
+    const vehicleId = searchParams.get('id');
+
+    if (!vehicleId) {
+      return NextResponse.json<ApiResponse>(
+        { success: false, error: 'Vehicle ID required' },
+        { status: 400 }
+      );
+    }
+
+    await connectDB();
+    const userId = (session.user as { id?: string }).id;
+
+    const deleted = await Vehicle.findOneAndDelete({ _id: vehicleId, owner: userId });
+    if (!deleted) {
+      return NextResponse.json<ApiResponse>(
+        { success: false, error: 'Vehicle not found' },
+        { status: 404 }
+      );
+    }
+
+    // Check if user still has vehicles — if not, revert to passenger
+    const remainingCount = await Vehicle.countDocuments({ owner: userId });
+    if (remainingCount === 0) {
+      await User.findByIdAndUpdate(userId, { role: 'passenger' });
+    }
+
+    return NextResponse.json<ApiResponse>({
+      success: true,
+      message: 'Vehicle deleted',
+    });
+  } catch (error) {
+    console.error('Delete vehicle error:', error);
     return NextResponse.json<ApiResponse>(
       { success: false, error: 'Something went wrong' },
       { status: 500 }

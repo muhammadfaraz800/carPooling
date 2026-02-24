@@ -57,6 +57,10 @@ const VehicleSchema = new Schema(
       min: [1, 'Must have at least 1 seat'],
       max: [8, 'Cannot exceed 8 seats'],
     },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
   },
   {
     timestamps: true,
