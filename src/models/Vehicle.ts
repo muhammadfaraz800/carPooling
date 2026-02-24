@@ -40,6 +40,11 @@ const VehicleSchema = new Schema(
       enum: ['petrol', 'diesel', 'cng', 'electric'],
       required: [true, 'Fuel type is required'],
     },
+    type: {
+      type: String,
+      enum: ['car', 'bike'],
+      required: [true, 'Vehicle type (car/bike) is required'],
+    },
     avgKmPerLiter: {
       type: Number,
       required: [true, 'Average km per liter is required'],

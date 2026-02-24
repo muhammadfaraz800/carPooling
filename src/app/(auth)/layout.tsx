@@ -1,7 +1,14 @@
 import { ReactNode } from "react";
 import Link from "next/link";
+import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
 
-export default function AuthLayout({ children }: { children: ReactNode }) {
+export default async function AuthLayout({ children }: { children: ReactNode }) {
+  const session = await auth();
+  if (session?.user) {
+    redirect("/rides");
+  }
+
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-background">
       {/* Left Branding Panel */}

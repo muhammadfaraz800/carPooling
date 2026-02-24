@@ -59,7 +59,7 @@ export async function PUT(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { name, phone } = body;
+    const { name, phone, gender } = body;
 
     await connectDB();
 
@@ -79,6 +79,13 @@ export async function PUT(req: NextRequest) {
         return NextResponse.json<ApiResponse>({ success: false, error: 'Phone number must be exactly 11 digits starting with 03' }, { status: 400 });
       }
       user.phone = phone.trim();
+    }
+    if (gender) {
+      const allowedGenders = ['male', 'female', 'prefer_not_to_say'];
+      if (!allowedGenders.includes(gender)) {
+         return NextResponse.json<ApiResponse>({ success: false, error: 'Invalid gender selection' }, { status: 400 });
+      }
+      user.gender = gender;
     }
     await user.save();
 

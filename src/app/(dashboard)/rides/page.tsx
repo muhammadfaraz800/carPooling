@@ -5,12 +5,7 @@ import { Search, MapPin, Clock, Users } from "lucide-react";
 
 export default function RidesPage() {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, ease: "easeOut" }}
-      className="p-6 md:p-12 max-w-5xl mx-auto"
-    >
+    <div className="animate-fade-in-up p-6 md:p-12 max-w-5xl mx-auto">
       <header className="mb-10">
         <h1 className="text-4xl lg:text-5xl font-extrabold tracking-tight mb-3">Find a Ride</h1>
         <p className="text-muted-foreground font-medium text-lg">
@@ -57,6 +52,6 @@ export default function RidesPage() {
           <Users className="w-4 h-4" /> Wait for Phase 2
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

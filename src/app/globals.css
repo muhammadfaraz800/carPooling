@@ -83,6 +83,19 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+
+  /* Polyfill animations for Ngrok Hydration Blocker */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .animate-fade-in-up {
+    opacity: 0;
+    animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .delay-100 { animation-delay: 100ms; }
+  .delay-200 { animation-delay: 200ms; }
+  .delay-300 { animation-delay: 300ms; }
 }
 
 /* Snappy Input Base Defaults */

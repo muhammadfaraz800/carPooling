@@ -47,7 +47,7 @@ export default function Sidebar() {
 
       <div className="mt-auto pt-6 border-t border-border/50">
         <button
-          onClick={() => signOut({ callbackUrl: "/" })}
+          onClick={() => signOut({ callbackUrl: window.location.origin })}
           className="tap-snappy flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-[15px] text-muted-foreground hover:bg-destructive hover:text-destructive-foreground transition-all w-full"
         >
           <LogOut className="w-5 h-5" />

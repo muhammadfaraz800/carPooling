@@ -9,10 +9,10 @@ import type { ApiResponse } from '@/types';
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { email, password, name, phone, role } = body;
+    const { email, password, name, phone, role, gender } = body;
 
     // Validate required fields
-    if (!email || !password || !name || !phone) {
+    if (!email || !password || !name || !phone || !gender) {
       return NextResponse.json<ApiResponse>(
         { success: false, error: 'All fields are required (email, password, name, phone)' },
         { status: 400 }
@@ -23,6 +23,15 @@ export async function POST(req: NextRequest) {
     if (!/^03\d{9}$/.test(phone.trim())) {
       return NextResponse.json<ApiResponse>(
         { success: false, error: 'Phone number must be exactly 11 digits starting with 03 (e.g., 03321234578)' },
+        { status: 400 }
+      );
+    }
+
+    // Validate gender Enum
+    const allowedGenders = ['male', 'female', 'prefer_not_to_say'];
+    if (!allowedGenders.includes(gender)) {
+      return NextResponse.json<ApiResponse>(
+        { success: false, error: 'Please select a valid gender' },
         { status: 400 }
       );
     }
@@ -57,6 +66,38 @@ export async function POST(req: NextRequest) {
     // Check if email already exists
     const existingUser = await User.findOne({ email: normalizedEmail });
     if (existingUser) {
+      if (!existingUser.isVerified) {
+        // User exists but not verified. Update info, regenerate OTP, and resend.
+        const otp = generateOTP();
+        const otpExpiry = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
+        const hashedPassword = await bcrypt.hash(password, 12);
+        
+        existingUser.verificationToken = otp;
+        existingUser.verificationExpiry = otpExpiry;
+        existingUser.name = name.trim();
+        existingUser.phone = phone.trim();
+        existingUser.password = hashedPassword;
+        existingUser.role = role === 'driver' ? 'driver' : 'passenger';
+        await existingUser.save();
+
+        await sendEmail({
+          to: normalizedEmail,
+          subject: 'UniRide — Verify Your Email',
+          html: `Your OTP is ${otp}`,
+          otp,
+          name: name.trim(),
+        });
+
+        return NextResponse.json<ApiResponse>(
+          {
+            success: true,
+            message: 'Verification code resent. Please check your email.',
+            data: { userId: existingUser._id, email: existingUser.email },
+          },
+          { status: 200 }
+        );
+      }
+
       return NextResponse.json<ApiResponse>(
         { success: false, error: 'An account with this email already exists' },
         { status: 409 }
@@ -76,6 +117,7 @@ export async function POST(req: NextRequest) {
       password: hashedPassword,
       name: name.trim(),
       phone: phone.trim(),
+      gender,
       role: role === 'driver' ? 'driver' : 'passenger',
       isVerified: false,
       verificationToken: otp,

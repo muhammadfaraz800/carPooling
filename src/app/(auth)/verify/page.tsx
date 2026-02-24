@@ -102,12 +102,7 @@ function VerifyOTPContent() {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="w-full bg-surface p-8 sm:p-10 rounded-2xl shadow-ambient text-center"
-    >
+    <div className="animate-fade-in-up w-full bg-surface p-8 sm:p-10 rounded-2xl shadow-ambient text-center">
       <div className="flex justify-center mb-6">
         <div className="w-16 h-16 bg-success/30 rounded-full flex items-center justify-center">
           <ShieldCheck className="w-8 h-8 text-success-foreground" />
@@ -172,7 +167,7 @@ function VerifyOTPContent() {
           Wrong email? Go back
         </Link>
       </div>
-    </motion.div>
+    </div>
   );
 }
 

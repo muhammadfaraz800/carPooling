@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowRight, Loader2, User, Car } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowRight, Loader2, User, Car, CheckCircle2, Eye, EyeOff } from "lucide-react";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -13,26 +13,30 @@ export default function RegisterPage() {
     regNumber: "",
     phone: "",
     password: "",
+    confirmPassword: "",
     role: "passenger" as "passenger" | "driver",
+    gender: "",
   });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const updateField = (field: string, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
   const formatRegNumber = (val: string) => {
-    if (val.endsWith("-") && (val.length === 5 || val.length === 9)) {
-      return val.toUpperCase();
-    }
     let cleaned = val.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
     let mask = "";
     for (let i = 0; i < cleaned.length; i++) {
       if (i === 4 || i === 7) mask += "-";
       mask += cleaned[i];
     }
-    return mask;
+    if (val.endsWith("-") && (cleaned.length === 4 || cleaned.length === 7)) {
+      mask += "-";
+    }
+    return mask.slice(0, 12);
   };
 
   const getPasswordStrength = () => {
@@ -59,6 +63,11 @@ export default function RegisterPage() {
       return;
     }
 
+    if (form.password !== form.confirmPassword) {
+      setError("Passwords do not match");
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -73,6 +82,7 @@ export default function RegisterPage() {
           phone: form.phone,
           password: form.password,
           role: form.role,
+          gender: form.gender, // Include gender in the payload
         }),
       });
 
@@ -94,12 +104,7 @@ export default function RegisterPage() {
   const strength = getPasswordStrength();
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="w-full bg-surface p-8 sm:p-10 rounded-2xl shadow-ambient"
-    >
+    <div className="animate-fade-in-up w-full bg-surface p-8 sm:p-10 rounded-2xl shadow-ambient">
       <div className="mb-8">
         <h2 className="text-3xl font-bold tracking-tight text-foreground mb-2">Create account</h2>
         <p className="text-muted-foreground text-sm">Join the UniRide community today.</p>
@@ -139,6 +144,10 @@ export default function RegisterPage() {
             <Car className="w-4 h-4" /> Driver
           </button>
         </div>
+        
+        <p className="text-[11px] font-medium text-muted-foreground text-center -mt-3 mb-6 px-4 leading-relaxed">
+          Don't worry, you can always switch roles or register a vehicle later from your dashboard.
+        </p>
 
         <div className="space-y-2">
           <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Full Name</label>
@@ -154,7 +163,7 @@ export default function RegisterPage() {
 
         <div className="space-y-2">
           <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Registration No.</label>
-          <div className="relative group">
+          <div className="flex flex-col bg-background border border-border rounded-xl focus-within:ring-2 focus-within:ring-primary focus-within:border-transparent transition-all overflow-hidden group">
             <input
               type="text"
               placeholder="FA23-BSC-001"
@@ -162,11 +171,35 @@ export default function RegisterPage() {
               onChange={(e) => updateField("regNumber", formatRegNumber(e.target.value))}
               required
               maxLength={12}
-              className="w-full bg-background border border-border rounded-xl px-4 py-3.5 pr-[210px] text-foreground font-medium focus:ring-2 focus:ring-primary transition-all outline-none"
+              className="w-full bg-transparent px-4 py-3.5 text-foreground font-medium outline-none focus:outline-none"
             />
-            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground text-sm pointer-events-none group-focus-within:opacity-50 transition-opacity">
+            <span className="text-muted-foreground text-xs bg-surface-dim px-4 py-2.5 border-t border-border flex items-center justify-center font-medium whitespace-nowrap group-focus-within:opacity-70 transition-opacity">
               @isbstudent.comsats.edu.pk
             </span>
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Gender</label>
+          <div className="grid grid-cols-3 gap-3">
+            {[
+              { id: "male", label: "Male" },
+              { id: "female", label: "Female" },
+              { id: "prefer_not_to_say", label: "Other" },
+            ].map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                onClick={() => updateField("gender", g.id)}
+                className={`tap-snappy py-3 rounded-xl border-2 font-bold text-sm transition-all flex items-center justify-center ${
+                  form.gender === g.id
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "border-border bg-background text-muted-foreground hover:border-primary/50"
+                }`}
+              >
+                {g.label}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -183,17 +216,54 @@ export default function RegisterPage() {
           />
         </div>
 
-        <div className="space-y-2">
-          <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Password</label>
-          <input
-            type="password"
-            placeholder="Min. 8 characters"
-            value={form.password}
-            onChange={(e) => updateField("password", e.target.value)}
-            required
-            className="w-full bg-background border border-border rounded-xl px-4 py-3.5 text-foreground font-medium focus:ring-2 focus:ring-primary transition-all outline-none mb-2"
-          />
-          {form.password && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div className="space-y-2">
+            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Password</label>
+            <div className="relative group">
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="••••••••"
+                value={form.password}
+                onChange={(e) => updateField("password", e.target.value)}
+                required
+                minLength={8}
+                className="w-full bg-background border border-border rounded-xl px-4 py-3.5 text-foreground font-medium focus:ring-2 focus:ring-primary transition-all outline-none"
+              />
+              <button 
+                type="button" 
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                tabIndex={-1}
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Confirm</label>
+            <div className="relative group">
+              <input
+                type={showConfirmPassword ? "text" : "password"}
+                placeholder="••••••••"
+                value={form.confirmPassword}
+                onChange={(e) => updateField("confirmPassword", e.target.value)}
+                required
+                minLength={8}
+                className="w-full bg-background border border-border rounded-xl px-4 py-3.5 text-foreground font-medium focus:ring-2 focus:ring-primary transition-all outline-none"
+              />
+              <button 
+                type="button" 
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                tabIndex={-1}
+              >
+                {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {form.password && (
             <div className="h-1.5 w-full bg-background rounded-full overflow-hidden flex">
               <motion.div
                 initial={{ width: 0 }}
@@ -202,8 +272,7 @@ export default function RegisterPage() {
                 transition={{ duration: 0.3 }}
               />
             </div>
-          )}
-        </div>
+        )}
 
         <button
           type="submit"
@@ -223,6 +292,6 @@ export default function RegisterPage() {
           </Link>
         </p>
       </div>
-    </motion.div>
+    </div>
   );
 }

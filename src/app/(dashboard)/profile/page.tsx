@@ -7,16 +7,16 @@ import { User, ShieldCheck, Car, LogOut, Loader2, Save, X, Edit2 } from "lucide-
 
 interface VehicleForm {
   make: string; model: string; year: string; color: string;
-  licensePlate: string; fuelType: string; avgKmPerLiter: string; seats: string;
+  licensePlate: string; fuelType: string; type: string; seats: string; avgKmPerLiter?: string;
 }
 
 export default function ProfilePage() {
   const { data: session } = useSession();
   const [editing, setEditing] = useState(false);
-  const [profileForm, setProfileForm] = useState({ name: "", phone: "" });
+  const [profileForm, setProfileForm] = useState({ name: "", phone: "", gender: "" });
   const [vehicleForm, setVehicleForm] = useState<VehicleForm>({
     make: "", model: "", year: "", color: "",
-    licensePlate: "", fuelType: "petrol", avgKmPerLiter: "", seats: "",
+    licensePlate: "", fuelType: "petrol", type: "car", seats: "",
   });
   const [vehicle, setVehicle] = useState<VehicleForm | null>(null);
   const [showVehicle, setShowVehicle] = useState(false);
@@ -30,14 +30,15 @@ export default function ProfilePage() {
       const res = await fetch("/api/users");
       const data = await res.json();
       if (data.success) {
-        setProfileForm({ name: data.data.user.name, phone: data.data.user.phone });
+        setProfileForm({ name: data.data.user.name, phone: data.data.user.phone, gender: data.data.user.gender || "prefer_not_to_say" });
         if (data.data.vehicle) {
           setVehicle(data.data.vehicle);
           setVehicleForm({
             make: data.data.vehicle.make || "", model: data.data.vehicle.model || "",
             year: data.data.vehicle.year?.toString() || "", color: data.data.vehicle.color || "",
             licensePlate: data.data.vehicle.licensePlate || "", fuelType: data.data.vehicle.fuelType || "petrol",
-            avgKmPerLiter: data.data.vehicle.avgKmPerLiter?.toString() || "", seats: data.data.vehicle.seats?.toString() || "",
+            type: data.data.vehicle.type || "car", seats: data.data.vehicle.seats?.toString() || "",
+            avgKmPerLiter: data.data.vehicle.avgKmPerLiter?.toString() || "",
           });
         }
       }
@@ -75,7 +76,7 @@ export default function ProfilePage() {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...vehicleForm,
-          year: parseInt(vehicleForm.year), avgKmPerLiter: parseFloat(vehicleForm.avgKmPerLiter), seats: parseInt(vehicleForm.seats),
+          year: parseInt(vehicleForm.year), seats: parseInt(vehicleForm.seats),
         }),
       });
       const data = await res.json();
@@ -98,7 +99,7 @@ export default function ProfilePage() {
   const userInitials = profileForm.name ? profileForm.name.charAt(0).toUpperCase() : "?";
 
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="p-6 md:p-12 max-w-4xl mx-auto">
+    <div className="animate-fade-in-up p-6 md:p-12 max-w-4xl mx-auto">
       
       <header className="mb-10">
         <h1 className="text-4xl lg:text-5xl font-extrabold tracking-tight mb-3">Profile</h1>
@@ -115,24 +116,21 @@ export default function ProfilePage() {
         )}
       </AnimatePresence>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
         
         {/* Profile Card */}
-        <div className="lg:col-span-5 flex flex-col gap-8">
-          <div className="bg-surface rounded-3xl p-8 shadow-ambient border border-border/40 relative overflow-hidden">
-            {/* Ambient Background decoration */}
-            <div className="absolute top-0 right-0 w-32 h-32 bg-background rounded-bl-[100px] -z-0 opacity-50" />
+        <div className="lg:col-span-5 bg-surface rounded-3xl p-6 sm:p-8 shadow-ambient border border-border/40 relative overflow-hidden flex flex-col">
             
             <div className="relative z-10">
-              <div className="flex items-start gap-4 mb-8">
-                <div className="w-20 h-20 rounded-[24px] bg-primary text-primary-foreground flex items-center justify-center text-3xl font-extrabold shadow-lg">
+              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 mb-8 text-center sm:text-left">
+                <div className="shrink-0 w-24 h-24 rounded-[32px] bg-primary text-primary-foreground flex items-center justify-center text-4xl font-extrabold shadow-lg">
                   {userInitials}
                 </div>
-                <div>
-                  <h2 className="text-2xl font-bold tracking-tight">{profileForm.name || "Loading..."}</h2>
-                  <p className="text-muted-foreground text-sm font-medium">{session?.user?.email}</p>
+                <div className="min-w-0 flex-1 flex flex-col items-center sm:items-start pt-1">
+                  <h2 className="text-2xl sm:text-[26px] font-bold tracking-tight leading-tight mb-1">{profileForm.name || "Loading..."}</h2>
+                  <p className="text-muted-foreground text-sm font-medium w-full truncate">{session?.user?.email}</p>
                   
-                  <div className={`mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${userRole === "driver" ? "bg-primary text-primary-foreground" : "bg-background border border-border text-muted-foreground"}`}>
+                  <div className={`mt-3.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${userRole === "driver" ? "bg-primary text-primary-foreground" : "bg-background border border-border text-muted-foreground"}`}>
                     {userRole === "driver" ? <Car className="w-3.5 h-3.5" /> : <User className="w-3.5 h-3.5" />}
                     {userRole}
                   </div>
@@ -149,6 +147,14 @@ export default function ProfilePage() {
                     <label className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-2 block">Phone</label>
                     <input value={profileForm.phone} onChange={(e) => setProfileForm(p => ({...p, phone: e.target.value.replace(/\D/g, '').slice(0, 11)}))} className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-primary outline-none" required maxLength={11} />
                   </div>
+                  <div>
+                    <label className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-2 block">Gender</label>
+                    <select value={profileForm.gender} onChange={(e) => setProfileForm(p => ({...p, gender: e.target.value}))} className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-primary outline-none appearance-none" required>
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
+                      <option value="prefer_not_to_say">Other</option>
+                    </select>
+                  </div>
                   <div className="flex gap-2 pt-2">
                     <button type="submit" disabled={loading} className="tap-snappy flex-1 bg-primary text-primary-foreground py-3 rounded-xl font-bold text-sm bg-opacity-100 hover:opacity-90 flex items-center justify-center gap-2">
                       {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4"/> Save</>}
@@ -160,9 +166,15 @@ export default function ProfilePage() {
                 </form>
               ) : (
                 <div className="space-y-6">
-                  <div className="bg-background rounded-xl p-4 border border-border/50">
-                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">Phone Number</p>
-                    <p className="font-semibold text-foreground">{profileForm.phone || "Not set"}</p>
+                  <div className="flex flex-col gap-3 lg:gap-4">
+                    <div className="bg-background rounded-xl p-4 border border-border/50 flex items-center justify-between gap-4">
+                      <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider shrink-0">Phone</p>
+                      <p className="font-semibold text-foreground text-right truncate">{profileForm.phone || "Not set"}</p>
+                    </div>
+                    <div className="bg-background rounded-xl p-4 border border-border/50 flex items-center justify-between gap-4">
+                      <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider shrink-0">Gender</p>
+                      <p className="font-semibold text-foreground text-right capitalize truncate">{profileForm.gender === "prefer_not_to_say" ? "Other" : profileForm.gender || "Not set"}</p>
+                    </div>
                   </div>
                   
                   <button onClick={() => setEditing(true)} className="tap-snappy w-full py-3.5 rounded-xl border-2 border-primary text-primary font-bold text-sm hover:bg-primary hover:text-primary-foreground transition-all flex items-center justify-center gap-2">
@@ -171,12 +183,10 @@ export default function ProfilePage() {
                 </div>
               )}
             </div>
-          </div>
         </div>
 
         {/* Vehicle Section */}
-        <div className="lg:col-span-7">
-          <div className="bg-surface rounded-3xl p-8 lg:p-10 shadow-ambient border border-border/40 min-h-full">
+        <div className="lg:col-span-7 bg-surface rounded-3xl p-8 lg:p-10 shadow-ambient border border-border/40 flex flex-col">
             <h3 className="text-xl font-bold mb-8 flex items-center gap-3">
               <div className="w-10 h-10 bg-background rounded-xl flex items-center justify-center border border-border">
                 <Car className="w-5 h-5 text-foreground" />
@@ -192,8 +202,8 @@ export default function ProfilePage() {
                     { l: "Year", v: vehicle.year },
                     { l: "Color", v: vehicle.color },
                     { l: "Plate", v: vehicle.licensePlate.toUpperCase(), highlight: true },
-                    { l: "Fuel", v: vehicle.fuelType, capitalize: true },
-                    { l: "Efficiency", v: `${vehicle.avgKmPerLiter} km/L` },
+                    { l: "Type & Fuel", v: `${vehicle.type} (${vehicle.fuelType})`, capitalize: true },
+                    { l: "Est. km/L", v: `${vehicle.avgKmPerLiter || '--'} km/L` },
                     { l: "Seats", v: vehicle.seats },
                   ].map((item, i) => (
                     <div key={i} className={`bg-background rounded-xl p-4 border border-border/50 flex flex-col justify-center ${item.highlight ? 'col-span-2 sm:col-span-1 border-primary/20 bg-primary/5' : ''}`}>
@@ -210,7 +220,7 @@ export default function ProfilePage() {
                 </button>
               </div>
             ) : (
-              <div className="text-center py-12 px-4 bg-background border border-border/50 rounded-2xl">
+              <div className="text-center py-12 px-4 bg-background border border-border/50 rounded-2xl flex-1 flex flex-col items-center justify-center">
                 <div className="w-16 h-16 bg-surface rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm">
                   <span className="text-3xl opacity-50">🚗</span>
                 </div>
@@ -223,7 +233,6 @@ export default function ProfilePage() {
                 </button>
               </div>
             )}
-          </div>
         </div>
       </div>
 
@@ -286,12 +295,32 @@ export default function ProfilePage() {
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-2 block">Avg. km/L</label>
-                    <input type="number" step="0.1" placeholder="12" value={vehicleForm.avgKmPerLiter} onChange={(e) => setVehicleForm(v => ({...v, avgKmPerLiter: e.target.value}))} className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-primary outline-none" required />
+                    <label className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-2 block">Vehicle Type</label>
+                    <select 
+                      value={vehicleForm.type} 
+                      onChange={(e) => {
+                        const newType = e.target.value;
+                        setVehicleForm(v => ({...v, type: newType, seats: newType === 'bike' ? '1' : v.seats}));
+                      }} 
+                      className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-primary outline-none appearance-none" required
+                    >
+                      <option value="car">Car (Auto/Manual)</option>
+                      <option value="bike">Motorcycle / Bike</option>
+                    </select>
                   </div>
                   <div>
                     <label className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-2 block">Total Seats</label>
-                    <input type="number" placeholder="4" value={vehicleForm.seats} onChange={(e) => setVehicleForm(v => ({...v, seats: e.target.value}))} className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-primary outline-none" required />
+                    <input 
+                       type="number" 
+                       min="1" 
+                       max={vehicleForm.type === 'bike' ? "1" : "8"} 
+                       placeholder={vehicleForm.type === 'bike' ? "1" : "4"} 
+                       value={vehicleForm.type === 'bike' ? '1' : vehicleForm.seats} 
+                       onChange={(e) => setVehicleForm(v => ({...v, seats: e.target.value}))} 
+                       disabled={vehicleForm.type === 'bike'}
+                       className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-primary outline-none disabled:opacity-50" 
+                       required 
+                    />
                   </div>
                 </div>
                 
@@ -309,6 +338,6 @@ export default function ProfilePage() {
         )}
       </AnimatePresence>
 
-    </motion.div>
+    </div>
   );
 }

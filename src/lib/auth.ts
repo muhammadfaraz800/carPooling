@@ -15,7 +15,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) {
-          throw new Error('Email and password are required');
+          throw new Error('Email and password required');
         }
 
         const email = (credentials.email as string).toLowerCase().trim();
@@ -23,12 +23,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
         // Validate email domain
         if (!isAllowedEmailDomain(email)) {
-          throw new Error('Only university emails are allowed');
+          throw new Error('Only university emails allowed');
         }
 
         // Validate registration number format
         if (!isValidRegistrationNumber(email)) {
-          throw new Error('Registration number must be in format like SP24-BCT-025');
+          throw new Error('Invalid registration number');
         }
 
         await connectDB();
@@ -39,7 +39,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         }
 
         if (!user.isVerified) {
-          throw new Error('Please verify your email before logging in');
+          throw new Error('Unverified email');
         }
 
         const isPasswordValid = await bcrypt.compare(password, user.password);
@@ -65,6 +65,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     error: '/login',
   },
   callbacks: {
+    async redirect({ url, baseUrl }) {
+      // Allows relative callback URLs
+      if (url.startsWith("/")) return `${baseUrl}${url}`;
+      // Allow any passed callbackUrl (solves localhost vs ngrok mismatch)
+      return url;
+    },
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;

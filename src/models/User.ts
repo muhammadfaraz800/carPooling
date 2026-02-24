@@ -30,6 +30,11 @@ const UserSchema = new Schema(
       required: [true, 'Phone number is required'],
       trim: true,
     },
+    gender: {
+      type: String,
+      enum: ['male', 'female', 'prefer_not_to_say'],
+      required: [true, 'Gender is required'],
+    },
     role: {
       type: String,
       enum: ['passenger', 'driver', 'admin'],

@@ -17,15 +17,19 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { make, model, year, color, licensePlate, fuelType, avgKmPerLiter, seats } = body;
+    const { make, model, year, color, licensePlate, fuelType, type, seats } = body;
 
     // Validate required fields
-    if (!make || !model || !year || !color || !licensePlate || !fuelType || !avgKmPerLiter || !seats) {
+    if (!make || !model || !year || !color || !licensePlate || !fuelType || !type || !seats) {
       return NextResponse.json<ApiResponse>(
         { success: false, error: 'All vehicle fields are required' },
         { status: 400 }
       );
     }
+
+    // Hardcode baseline mileage and strictly enforce 1 seat for bikes
+    const computedAvgKmPerLiter = type === 'bike' ? 45 : 14;
+    const finalSeats = type === 'bike' ? 1 : seats;
 
     await connectDB();
 
@@ -43,8 +47,9 @@ export async function POST(req: NextRequest) {
       vehicle.color = color;
       vehicle.licensePlate = licensePlate.toUpperCase();
       vehicle.fuelType = fuelType;
-      vehicle.avgKmPerLiter = avgKmPerLiter;
-      vehicle.seats = seats;
+      vehicle.type = type;
+      vehicle.avgKmPerLiter = computedAvgKmPerLiter;
+      vehicle.seats = finalSeats;
       await vehicle.save();
     } else {
       // Create new
@@ -56,8 +61,9 @@ export async function POST(req: NextRequest) {
         color,
         licensePlate: licensePlate.toUpperCase(),
         fuelType,
-        avgKmPerLiter,
-        seats,
+        type,
+        avgKmPerLiter: computedAvgKmPerLiter,
+        seats: finalSeats,
       });
     }
 
