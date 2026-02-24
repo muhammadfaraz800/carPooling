@@ -142,6 +142,19 @@ export async function GET(req: Request) {
     await connectDB();
 
     const { searchParams } = new URL(req.url);
+    const mine = searchParams.get('mine') === 'true';
+
+    // "My Rides" mode — return current user's own rides
+    if (mine) {
+      const userId = (session.user as { id?: string }).id;
+      const myRides = await Ride.find({ driver: userId })
+        .populate('vehicle', 'make model type color seats licensePlate')
+        .sort({ createdAt: -1 })
+        .limit(50)
+        .lean();
+      return NextResponse.json({ rides: myRides });
+    }
+
     const lat = searchParams.get('lat');
     const lng = searchParams.get('lng');
     const destLat = searchParams.get('destLat');

@@ -152,6 +152,19 @@ export async function DELETE(req: NextRequest) {
     await connectDB();
     const userId = (session.user as { id?: string }).id;
 
+    // Block deletion if vehicle has active/scheduled rides
+    const Ride = (await import('@/models/Ride')).default;
+    const activeRideCount = await Ride.countDocuments({
+      vehicle: vehicleId,
+      status: { $in: ['scheduled', 'active'] },
+    });
+    if (activeRideCount > 0) {
+      return NextResponse.json<ApiResponse>(
+        { success: false, error: 'Cannot remove a vehicle with active rides. Cancel the rides first.' },
+        { status: 400 }
+      );
+    }
+
     const deleted = await Vehicle.findOneAndDelete({ _id: vehicleId, owner: userId });
     if (!deleted) {
       return NextResponse.json<ApiResponse>(
