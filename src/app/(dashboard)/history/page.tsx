@@ -114,13 +114,13 @@ export default function HistoryPage() {
                 </div>
 
                 {/* Route */}
-                <div className="flex items-start gap-2.5 mb-3">
+                <div className="flex items-start gap-2.5 mb-3 w-full">
                   <div className="flex flex-col items-center gap-0.5 pt-1 shrink-0">
                     <div className="w-2.5 h-2.5 rounded-full bg-primary" />
                     <div className="w-0.5 h-5 bg-border" />
                     <div className="w-2.5 h-2.5 rounded-full bg-foreground" />
                   </div>
-                  <div className="flex-1 min-w-0">
+                  <div className="flex-1 min-w-0 w-full overflow-hidden">
                     <p className="text-sm font-semibold truncate">{ride.source.address || "Origin"}</p>
                     <div className="h-2" />
                     <p className="text-sm font-semibold truncate">{ride.destination.address || "Destination"}</p>

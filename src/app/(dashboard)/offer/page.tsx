@@ -212,13 +212,13 @@ export default function OfferRidePage() {
     return (
       <div className="animate-fade-in-up p-4 sm:p-6 md:p-8 max-w-3xl mx-auto w-full">
         <div className="mb-6 sm:mb-8">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mb-2 sm:mb-3 flex items-center gap-3 sm:gap-4">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight mb-2 sm:mb-3 flex items-center gap-3 sm:gap-4">
             <div className="w-10 h-10 sm:w-12 sm:h-12 bg-primary text-primary-foreground rounded-xl sm:rounded-2xl flex items-center justify-center shadow-lg shrink-0">
               <Car className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             Current Ride
           </h1>
-          <p className="text-muted-foreground text-lg font-medium">
+          <p className="text-muted-foreground text-sm sm:text-base font-medium">
             Your ride is live. Passengers can now find and request to join.
           </p>
         </div>
@@ -247,10 +247,10 @@ export default function OfferRidePage() {
               <div className="w-0.5 h-10 bg-border" />
               <div className="w-3.5 h-3.5 rounded-full bg-foreground" />
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-base font-bold text-foreground mb-1">{activeRide.source.address || "Origin"}</p>
-              <div className="h-6" />
-              <p className="text-base font-bold text-foreground">{activeRide.destination.address || "Destination"}</p>
+            <div className="flex-1 min-w-0 w-full overflow-hidden">
+              <p className="text-sm sm:text-base font-bold text-foreground mb-1 truncate">{activeRide.source.address || "Origin"}</p>
+              <div className="h-4 sm:h-6" />
+              <p className="text-sm sm:text-base font-bold text-foreground truncate">{activeRide.destination.address || "Destination"}</p>
             </div>
           </div>
 
@@ -331,17 +331,17 @@ export default function OfferRidePage() {
   // BROADCAST FORM — no active ride
   return (
     <div className="animate-fade-in-up p-4 sm:p-6 md:p-8 max-w-5xl mx-auto w-full">
-      <div className="mb-8 sm:mb-10">
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mb-2 sm:mb-3 flex items-center gap-3 sm:gap-4">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-primary text-primary-foreground rounded-xl sm:rounded-2xl flex items-center justify-center shadow-lg shrink-0">
-            <Car className="w-5 h-5 sm:w-6 sm:h-6" />
-          </div>
-          Offer a Ride
-        </h1>
-        <p className="text-muted-foreground text-lg md:text-xl font-medium max-w-2xl">
-          Broadcast your route, share the commute costs, and help fellow students get to campus.
-        </p>
-      </div>
+        <div className="mb-8 sm:mb-10">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight mb-2 sm:mb-3 flex items-center gap-3 sm:gap-4">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-primary text-primary-foreground rounded-xl sm:rounded-2xl flex items-center justify-center shadow-lg shrink-0">
+              <Car className="w-5 h-5 sm:w-6 sm:h-6" />
+            </div>
+            Offer a Ride
+          </h1>
+          <p className="text-muted-foreground text-base sm:text-lg lg:text-xl font-medium max-w-2xl">
+            Broadcast your route, share the commute costs, and help fellow students get to campus.
+          </p>
+        </div>
 
       <AnimatePresence>
         {error && (

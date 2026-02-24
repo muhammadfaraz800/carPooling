@@ -235,17 +235,17 @@ export default function RidesPage() {
             >
               <div className="flex flex-col sm:flex-row sm:items-start gap-4">
                 {/* Route Info */}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-start gap-3 mb-3">
+                <div className="flex-1 min-w-0 w-full">
+                  <div className="flex items-start gap-3 mb-3 w-full">
                     <div className="flex flex-col items-center gap-1 pt-1 shrink-0">
                       <div className="w-3 h-3 rounded-full bg-primary border-2 border-primary" />
                       <div className="w-0.5 h-8 bg-border" />
                       <div className="w-3 h-3 rounded-full border-2 border-foreground bg-foreground" />
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-bold text-foreground truncate">{ride.source.address || "Origin"}</p>
+                    <div className="flex-1 min-w-0 w-full overflow-hidden">
+                      <p className="text-base sm:text-lg font-bold text-foreground truncate">{ride.source.address || "Origin"}</p>
                       <div className="h-5" />
-                      <p className="text-sm font-bold text-foreground truncate">{ride.destination.address || "Destination"}</p>
+                      <p className="text-base sm:text-lg font-bold text-foreground truncate">{ride.destination.address || "Destination"}</p>
                     </div>
                   </div>
 
