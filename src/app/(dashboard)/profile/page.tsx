@@ -308,7 +308,7 @@ export default function ProfilePage() {
             await signOut({ redirect: false });
             window.location.href = "/login";
           }} 
-          className="tap-snappy flex items-center gap-2 px-6 py-3 rounded-xl bg-destructive/10 text-destructive font-bold text-sm hover:bg-destructive/20 transition-colors"
+          className="tap-snappy flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-3.5 rounded-xl bg-destructive text-destructive-foreground font-bold text-sm hover:opacity-90 transition-all shadow-sm"
         >
           <LogOut className="w-4 h-4" />
           Log Out
