@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, MapPin, Calendar, Clock, Users, Car, Bike, Navigation, Loader2, Filter, X, Route } from "lucide-react";
 import DynamicLocationPicker from "@/components/maps/DynamicLocationPicker";
+import RideDetailsModal from "@/components/rides/RideDetailsModal";
 
 interface GeoLocation {
   lat: number;
@@ -37,6 +38,9 @@ export default function RidesPage() {
   const [destFilter, setDestFilter] = useState<GeoLocation | null>(null);
   const [dateFilter, setDateFilter] = useState("");
   const [showAll, setShowAll] = useState(true);
+
+  // Modal State
+  const [selectedRide, setSelectedRide] = useState<RideResult | null>(null);
 
   // Load all rides on mount
   useEffect(() => {
@@ -231,7 +235,8 @@ export default function RidesPage() {
               key={ride._id}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-surface rounded-2xl p-5 sm:p-6 shadow-ambient border border-border/40 hover:border-primary/30 transition-all"
+              onClick={() => setSelectedRide(ride)}
+              className="bg-surface rounded-2xl p-5 sm:p-6 shadow-ambient border border-border/40 hover:border-primary/30 transition-all cursor-pointer tap-snappy"
             >
               <div className="flex flex-col sm:flex-row sm:items-start gap-4">
                 {/* Route Info */}
@@ -300,6 +305,9 @@ export default function RidesPage() {
           ))}
         </div>
       )}
+
+      {/* Detail Modal */}
+      <RideDetailsModal ride={selectedRide} onClose={() => setSelectedRide(null)} />
     </div>
   );
 }

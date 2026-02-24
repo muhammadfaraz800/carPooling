@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Clock, Car, Bike, Route, Users, MapPin, Calendar, Loader2 } from "lucide-react";
+import RideDetailsModal from "@/components/rides/RideDetailsModal";
 
 interface RideHistory {
   _id: string;
@@ -27,6 +28,7 @@ const statusConfig: Record<string, { label: string; classes: string }> = {
 export default function HistoryPage() {
   const [rides, setRides] = useState<RideHistory[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedRide, setSelectedRide] = useState<RideHistory | null>(null);
 
   useEffect(() => {
     async function fetchHistory() {
@@ -94,7 +96,8 @@ export default function HistoryPage() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.04 }}
-                className="bg-surface rounded-2xl p-4 sm:p-5 shadow-ambient border border-border/40"
+                onClick={() => setSelectedRide(ride)}
+                className="bg-surface rounded-2xl p-4 sm:p-5 shadow-ambient border border-border/40 hover:border-primary/30 transition-all cursor-pointer tap-snappy"
               >
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:gap-3 mb-3">
                   <div className="flex items-center gap-2">
@@ -156,6 +159,9 @@ export default function HistoryPage() {
           })}
         </div>
       )}
+
+      {/* Detail Modal */}
+      <RideDetailsModal ride={selectedRide} onClose={() => setSelectedRide(null)} />
     </div>
   );
 }
