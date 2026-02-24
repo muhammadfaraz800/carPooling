@@ -13,10 +13,10 @@
   --color-muted: #F6F6F6;
   --color-muted-foreground: #ADADAD;
   
-  --color-success: #E8F9F2;
-  --color-success-foreground: #1DBF73;
-  --color-destructive: #FEE2E2;
-  --color-destructive-foreground: #EF233C;
+  --color-success: #1DBF73;
+  --color-success-foreground: #FFFFFF;
+  --color-destructive: #EF233C;
+  --color-destructive-foreground: #FFFFFF;
 
   --font-sans: "Inter", "Segoe UI", sans-serif;
   

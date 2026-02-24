@@ -55,7 +55,8 @@ export default function HistoryPage() {
     });
 
   return (
-    <div className="animate-fade-in-up p-4 sm:p-6 md:p-8 max-w-4xl mx-auto w-full">
+    <>
+      <div className="animate-fade-in-up p-4 sm:p-6 md:p-8 max-w-4xl mx-auto w-full">
       <header className="mb-8 sm:mb-10">
         <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mb-2 sm:mb-3 flex items-center gap-3 sm:gap-4">
           <div className="w-10 h-10 sm:w-12 sm:h-12 bg-background rounded-xl sm:rounded-2xl flex items-center justify-center shadow-sm border border-border shrink-0">
@@ -159,9 +160,10 @@ export default function HistoryPage() {
           })}
         </div>
       )}
+      </div>
 
       {/* Detail Modal */}
       <RideDetailsModal ride={selectedRide} onClose={() => setSelectedRide(null)} />
-    </div>
+    </>
   );
 }

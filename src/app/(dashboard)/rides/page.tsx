@@ -107,7 +107,8 @@ export default function RidesPage() {
   };
 
   return (
-    <div className="animate-fade-in-up p-4 sm:p-6 md:p-8 max-w-5xl mx-auto w-full">
+    <>
+      <div className="animate-fade-in-up p-4 sm:p-6 md:p-8 max-w-5xl mx-auto w-full">
       <header className="mb-6 sm:mb-8">
         <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mb-2 sm:mb-3">Find a Ride</h1>
         <p className="text-muted-foreground font-medium text-sm sm:text-base">
@@ -305,9 +306,10 @@ export default function RidesPage() {
           ))}
         </div>
       )}
+      </div>
 
       {/* Detail Modal */}
       <RideDetailsModal ride={selectedRide} onClose={() => setSelectedRide(null)} />
-    </div>
+    </>
   );
 }

@@ -343,16 +343,7 @@ export default function OfferRidePage() {
         </p>
       </div>
 
-      <AnimatePresence>
-        {error && (
-          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="mb-8">
-            <div className="bg-destructive/10 text-destructive border border-destructive/20 p-4 rounded-2xl flex items-center gap-3 font-semibold text-sm">
-              <AlertCircle className="w-5 h-5 shrink-0" />
-              <p>{error}</p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+
 
       {success ? (
         <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="bg-success text-success-foreground p-12 rounded-[32px] shadow-2xl flex flex-col items-center justify-center text-center">
@@ -470,6 +461,22 @@ export default function OfferRidePage() {
                 </div>
               </div>
             </div>
+
+            <AnimatePresence>
+              {error && (
+                <motion.div 
+                  initial={{ opacity: 0, y: 10, height: 0 }} 
+                  animate={{ opacity: 1, y: 0, height: "auto" }} 
+                  exit={{ opacity: 0, y: 10, height: 0 }} 
+                  className="mb-4"
+                >
+                  <div className="bg-destructive text-destructive-foreground p-4 rounded-2xl flex items-start sm:items-center gap-3 font-bold text-sm shadow-md">
+                    <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 sm:mt-0" />
+                    <p>{error}</p>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <button
               type="submit"
