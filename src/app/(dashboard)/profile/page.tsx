@@ -115,15 +115,16 @@ export default function ProfilePage() {
 
   const handleDeleteVehicle = async (vehicleId: string) => {
     if (!confirm("Remove this vehicle? This cannot be undone.")) return;
-    setLoading(true);
+    // Instantly remove from UI
+    setVehicles(prev => prev.filter(v => v._id !== vehicleId));
     try {
       const res = await fetch(`/api/users/vehicle?id=${vehicleId}`, { method: "DELETE" });
       const data = await res.json();
       if (data.success) {
         setMessage({ type: "success", text: "Vehicle removed." });
-        fetchProfile();
       } else {
         setMessage({ type: "error", text: data.error });
+        fetchProfile(); // Revert on failure
       }
     } catch {
       setMessage({ type: "error", text: "Failed to delete vehicle." });
@@ -279,11 +280,6 @@ export default function ProfilePage() {
                     <span className="inline-flex items-center gap-1 bg-background rounded-md px-2 py-1 border border-border/50">
                       <Users className="w-3 h-3" /> {v.seats} seat{Number(v.seats) > 1 ? 's' : ''}
                     </span>
-                    {v.avgKmPerLiter && (
-                      <span className="inline-flex items-center gap-1 bg-background rounded-md px-2 py-1 border border-border/50">
-                        ⛽ {v.avgKmPerLiter} km/L
-                      </span>
-                    )}
                   </div>
                 </div>
               ))}
