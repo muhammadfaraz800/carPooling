@@ -279,8 +279,20 @@ export default function RidesPage() {
                   <p className="text-xs font-mono font-bold text-muted-foreground mt-1 tracking-wider">
                     {ride.vehicle?.licensePlate}
                   </p>
-                  <p className="text-lg font-black text-primary mt-2">
-                    PKR {ride.costPerKm}/km
+                  <p className="text-lg font-black text-primary flex items-baseline justify-end gap-1 mt-2">
+                    Rs. {(() => {
+                      const calculated = Math.round(ride.costPerKm * ride.route.distanceKm);
+                      const min = ride.vehicle?.type === 'bike' ? 30 : 100;
+                      return Math.max(min, calculated);
+                    })()}
+                    {(() => {
+                      const calculated = Math.round(ride.costPerKm * ride.route.distanceKm);
+                      const min = ride.vehicle?.type === 'bike' ? 30 : 100;
+                      if (calculated > min) {
+                        return <span className="text-xs text-muted-foreground font-semibold">@{ride.costPerKm}/km</span>;
+                      }
+                      return null;
+                    })()}
                   </p>
                 </div>
               </div>

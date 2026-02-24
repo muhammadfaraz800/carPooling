@@ -268,9 +268,23 @@ export default function OfferRidePage() {
               <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">Seats</p>
               <p className="text-sm font-bold">{activeRide.availableSeats} available</p>
             </div>
-            <div className="bg-background rounded-xl p-3 border border-border/50 text-center">
+            <div className="bg-background rounded-xl p-3 border border-border/50 text-center flex flex-col items-center justify-center">
               <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">Cost</p>
-              <p className="text-sm font-bold text-primary">PKR {activeRide.costPerKm}/km</p>
+              <p className="text-sm font-bold text-primary flex items-baseline gap-0.5">
+                Rs. {(() => {
+                  const calculated = Math.round(activeRide.costPerKm * activeRide.route.distanceKm);
+                  const min = activeRide.vehicle?.type === 'bike' ? 30 : 100;
+                  return Math.max(min, calculated);
+                })()}
+                {(() => {
+                  const calculated = Math.round(activeRide.costPerKm * activeRide.route.distanceKm);
+                  const min = activeRide.vehicle?.type === 'bike' ? 30 : 100;
+                  if (calculated > min) {
+                    return <span className="text-[10px] text-muted-foreground font-medium ml-0.5">@{activeRide.costPerKm}/km</span>;
+                  }
+                  return null;
+                })()}
+              </p>
             </div>
           </div>
 
@@ -280,7 +294,7 @@ export default function OfferRidePage() {
               <button
                 onClick={() => handleCancelRide(activeRide._id)}
                 disabled={loading}
-                className="tap-snappy flex-1 py-4 rounded-2xl bg-destructive/10 text-destructive font-bold text-sm hover:bg-destructive/20 flex items-center justify-center gap-2 transition-all border border-destructive/20"
+                className="tap-snappy flex-1 py-4 rounded-2xl bg-destructive text-destructive-foreground font-bold text-sm hover:opacity-90 flex items-center justify-center gap-2 transition-all shadow-md"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><XCircle className="w-4 h-4" /> Cancel Ride</>}
               </button>

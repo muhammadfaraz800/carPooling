@@ -135,8 +135,20 @@ export default function HistoryPage() {
                   <span className="inline-flex items-center gap-1 bg-background rounded-md px-2 py-1 border border-border/50">
                     <Users className="w-3 h-3" /> {ride.availableSeats} seat{ride.availableSeats !== 1 ? 's' : ''}
                   </span>
-                  <span className="inline-flex items-center gap-1 bg-background rounded-md px-2 py-1 border border-border/50">
-                    PKR {ride.costPerKm}/km
+                  <span className="inline-flex items-baseline gap-0.5 bg-background rounded-md px-2 py-1 border border-border/50">
+                    Rs. {(() => {
+                      const calculated = Math.round(ride.costPerKm * ride.route.distanceKm);
+                      const min = ride.vehicle?.type === 'bike' ? 30 : 100;
+                      return Math.max(min, calculated);
+                    })()}
+                    {(() => {
+                      const calculated = Math.round(ride.costPerKm * ride.route.distanceKm);
+                      const min = ride.vehicle?.type === 'bike' ? 30 : 100;
+                      if (calculated > min) {
+                        return <span className="text-[10px] text-muted-foreground ml-0.5">@{ride.costPerKm}/km</span>;
+                      }
+                      return null;
+                    })()}
                   </span>
                 </div>
               </motion.div>
