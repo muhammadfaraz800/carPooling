@@ -53,11 +53,11 @@ export default function HistoryPage() {
     });
 
   return (
-    <div className="animate-fade-in-up p-4 md:p-8 max-w-4xl mx-auto w-full">
-      <header className="mb-10">
-        <h1 className="text-4xl lg:text-5xl font-extrabold tracking-tight mb-3 flex items-center gap-4">
-          <div className="w-12 h-12 bg-background rounded-2xl flex items-center justify-center shadow-sm border border-border">
-            <Clock className="w-6 h-6 text-foreground" />
+    <div className="animate-fade-in-up p-4 sm:p-6 md:p-8 max-w-4xl mx-auto w-full">
+      <header className="mb-8 sm:mb-10">
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-2 sm:mb-3 flex items-center gap-3 sm:gap-4">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-background rounded-xl sm:rounded-2xl flex items-center justify-center shadow-sm border border-border shrink-0">
+            <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-foreground" />
           </div>
           Ride History
         </h1>
@@ -96,7 +96,7 @@ export default function HistoryPage() {
                 transition={{ delay: i * 0.04 }}
                 className="bg-surface rounded-2xl p-4 sm:p-5 shadow-ambient border border-border/40"
               >
-                <div className="flex items-start justify-between gap-3 mb-3">
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:gap-3 mb-3">
                   <div className="flex items-center gap-2">
                     <span className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md ${cfg.classes}`}>
                       {cfg.label}

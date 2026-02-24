@@ -138,11 +138,11 @@ export default function ProfilePage() {
   const userInitials = profileForm.name ? profileForm.name.charAt(0).toUpperCase() : "?";
 
   return (
-    <div className="animate-fade-in-up p-6 md:p-12 max-w-4xl mx-auto">
+    <div className="animate-fade-in-up p-4 sm:p-6 md:p-8 max-w-4xl mx-auto w-full">
       
-      <header className="mb-10">
-        <h1 className="text-4xl lg:text-5xl font-extrabold tracking-tight mb-3">Profile</h1>
-        <p className="text-muted-foreground font-medium text-lg">Manage your personal information and vehicles.</p>
+      <header className="mb-8 sm:mb-10">
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-2 sm:mb-3">Profile</h1>
+        <p className="text-muted-foreground font-medium text-base sm:text-lg">Manage your personal information and vehicles.</p>
       </header>
 
       <AnimatePresence>
@@ -158,7 +158,7 @@ export default function ProfilePage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
         
         {/* Profile Card */}
-        <div className="lg:col-span-5 bg-surface rounded-3xl p-6 sm:p-8 shadow-ambient border border-border/40 relative overflow-hidden flex flex-col">
+        <div className="lg:col-span-5 bg-surface rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-ambient border border-border/40 relative overflow-hidden flex flex-col">
             
             <div className="relative z-10">
               <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 mb-8 text-center sm:text-left">
@@ -285,7 +285,7 @@ export default function ProfilePage() {
               ))}
             </div>
           ) : (
-            <div className="bg-surface rounded-3xl p-10 shadow-ambient border border-border/40 text-center flex flex-col items-center justify-center">
+            <div className="bg-surface rounded-2xl sm:rounded-3xl p-6 sm:p-10 shadow-ambient border border-border/40 text-center flex flex-col items-center justify-center">
               <div className="w-16 h-16 bg-background rounded-full flex items-center justify-center mb-6 shadow-sm border border-border">
                 <Car className="w-8 h-8 text-muted-foreground" />
               </div>
@@ -293,7 +293,7 @@ export default function ProfilePage() {
               <p className="text-muted-foreground text-sm max-w-sm mx-auto mb-8">
                 Add your vehicle details to start offering rides and sharing your commute costs.
               </p>
-              <button onClick={openAddVehicle} className="tap-snappy bg-primary text-primary-foreground px-8 py-3.5 rounded-xl font-bold text-sm hover:opacity-90">
+              <button onClick={openAddVehicle} className="tap-snappy w-full sm:w-auto bg-primary text-primary-foreground px-8 py-3.5 rounded-xl font-bold text-sm hover:opacity-90">
                 Register Vehicle
               </button>
             </div>
@@ -321,7 +321,7 @@ export default function ProfilePage() {
               <h3 className="text-2xl font-bold mb-8">{editingVehicleId ? "Update Vehicle" : "Register Vehicle"}</h3>
               
               <form onSubmit={handleVehicleSave} className="space-y-5">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-2 block">Make</label>
                     <input placeholder="Toyota" value={vehicleForm.make} onChange={(e) => setVehicleForm(v => ({...v, make: e.target.value}))} className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-primary outline-none" required />
@@ -332,7 +332,7 @@ export default function ProfilePage() {
                   </div>
                 </div>
                 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-2 block">Year</label>
                     <input type="number" placeholder="2020" value={vehicleForm.year} onChange={(e) => setVehicleForm(v => ({...v, year: e.target.value}))} className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-primary outline-none" required />
@@ -358,7 +358,7 @@ export default function ProfilePage() {
                   </select>
                 </div>
                 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-2 block">Vehicle Type</label>
                     <select 
@@ -394,7 +394,7 @@ export default function ProfilePage() {
                   </div>
                 </div>
                 
-                <div className="pt-4 flex gap-3">
+                <div className="pt-4 flex flex-col sm:flex-row gap-3">
                   <button type="button" onClick={() => setShowVehicle(false)} className="tap-snappy flex-1 bg-background border border-border text-foreground font-bold rounded-xl py-3.5 hover:bg-border/50 transition-colors">
                     Cancel
                   </button>

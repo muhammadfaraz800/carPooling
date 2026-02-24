@@ -103,10 +103,10 @@ export default function RidesPage() {
   };
 
   return (
-    <div className="animate-fade-in-up p-4 md:p-8 max-w-5xl mx-auto w-full">
-      <header className="mb-8">
-        <h1 className="text-4xl lg:text-5xl font-extrabold tracking-tight mb-3">Find a Ride</h1>
-        <p className="text-muted-foreground font-medium text-lg">
+    <div className="animate-fade-in-up p-4 sm:p-6 md:p-8 max-w-5xl mx-auto w-full">
+      <header className="mb-6 sm:mb-8">
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-2 sm:mb-3">Find a Ride</h1>
+        <p className="text-muted-foreground font-medium text-base sm:text-lg">
           Search for student-driven rides heading your way — today or plan ahead for another city.
         </p>
       </header>
@@ -181,12 +181,12 @@ export default function RidesPage() {
                     className="w-full bg-background border border-border rounded-xl px-4 py-3 text-sm font-semibold focus:ring-2 focus:ring-primary outline-none"
                   />
                 </div>
-                <div className="flex items-end">
+                <div className="flex items-end w-full sm:w-auto mt-2 sm:mt-0">
                   <button
                     type="button"
                     onClick={handleSearch}
                     disabled={loading}
-                    className="tap-snappy px-8 py-3 bg-primary text-primary-foreground rounded-xl font-bold text-sm flex items-center gap-2 hover:opacity-90 disabled:opacity-50"
+                    className="tap-snappy w-full sm:w-auto justify-center px-8 py-3 sm:py-3.5 bg-primary text-primary-foreground rounded-xl font-bold text-sm flex items-center gap-2 hover:opacity-90 disabled:opacity-50"
                   >
                     {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
                     Search Rides
@@ -264,7 +264,7 @@ export default function RidesPage() {
                 </div>
 
                 {/* Driver + Vehicle Info (Right Side) */}
-                <div className="sm:text-right shrink-0 sm:pl-4 sm:border-l sm:border-border/50">
+                <div className="sm:text-right shrink-0 mt-4 sm:mt-0 pt-4 sm:pt-0 border-t sm:border-t-0 sm:pl-4 sm:border-l border-border/50">
                   <p className="text-sm font-bold text-foreground">{ride.driver?.name || "Driver"}</p>
                   <div className="flex items-center gap-1.5 sm:justify-end mt-1">
                     {ride.vehicle?.type === 'bike' ? (

@@ -210,11 +210,11 @@ export default function OfferRidePage() {
   if (activeRide) {
     const isInProgress = activeRide.status === 'active';
     return (
-      <div className="animate-fade-in-up p-4 md:p-8 max-w-3xl mx-auto w-full">
-        <div className="mb-8">
-          <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-3 flex items-center gap-4">
-            <div className="w-12 h-12 bg-primary text-primary-foreground rounded-2xl flex items-center justify-center shadow-lg">
-              <Car className="w-6 h-6" />
+      <div className="animate-fade-in-up p-4 sm:p-6 md:p-8 max-w-3xl mx-auto w-full">
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mb-2 sm:mb-3 flex items-center gap-3 sm:gap-4">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-primary text-primary-foreground rounded-xl sm:rounded-2xl flex items-center justify-center shadow-lg shrink-0">
+              <Car className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             Current Ride
           </h1>
@@ -223,7 +223,7 @@ export default function OfferRidePage() {
           </p>
         </div>
 
-        <div className="bg-surface rounded-3xl p-6 sm:p-8 shadow-ambient border border-primary/20">
+        <div className="bg-surface rounded-2xl sm:rounded-3xl p-5 sm:p-6 lg:p-8 shadow-ambient border border-primary/20">
           {/* Status Badge */}
           <div className="flex items-center justify-between mb-6">
             <span className={`inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-lg ${
@@ -255,7 +255,7 @@ export default function OfferRidePage() {
           </div>
 
           {/* Stats */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6 sm:mb-8">
             <div className="bg-background rounded-xl p-3 border border-border/50 text-center">
               <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">Departure</p>
               <p className="text-sm font-bold">{new Date(activeRide.departureTime).toLocaleString('en-PK', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true })}</p>
@@ -289,7 +289,7 @@ export default function OfferRidePage() {
           </div>
 
           {/* Actions */}
-          <div className="flex gap-3">
+          <div className="flex flex-col sm:flex-row gap-3">
             {!isInProgress && (
               <button
                 onClick={() => handleCancelRide(activeRide._id)}
@@ -330,11 +330,11 @@ export default function OfferRidePage() {
 
   // BROADCAST FORM — no active ride
   return (
-    <div className="animate-fade-in-up p-4 md:p-8 max-w-5xl mx-auto w-full">
-      <div className="mb-10">
-        <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-3 flex items-center gap-4">
-          <div className="w-12 h-12 bg-primary text-primary-foreground rounded-2xl flex items-center justify-center shadow-lg">
-            <Car className="w-6 h-6" />
+    <div className="animate-fade-in-up p-4 sm:p-6 md:p-8 max-w-5xl mx-auto w-full">
+      <div className="mb-8 sm:mb-10">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mb-2 sm:mb-3 flex items-center gap-3 sm:gap-4">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-primary text-primary-foreground rounded-xl sm:rounded-2xl flex items-center justify-center shadow-lg shrink-0">
+            <Car className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
           Offer a Ride
         </h1>
@@ -363,11 +363,11 @@ export default function OfferRidePage() {
           </p>
         </motion.div>
       ) : (
-        <form onSubmit={handleCreateRide} className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <form onSubmit={handleCreateRide} className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
           
           {/* Left Column: Route Plotting */}
-          <div className="lg:col-span-8 flex flex-col gap-8">
-            <div className="bg-surface rounded-3xl p-6 sm:p-8 shadow-ambient border border-border/40 relative overflow-hidden">
+          <div className="lg:col-span-8 flex flex-col gap-6 sm:gap-8">
+            <div className="bg-surface rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-ambient border border-border/40 relative overflow-hidden">
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
                   <MapPin className="w-5 h-5" />
@@ -383,7 +383,7 @@ export default function OfferRidePage() {
               />
             </div>
 
-            <div className="bg-surface rounded-3xl p-6 sm:p-8 shadow-ambient border border-border/40 relative overflow-hidden">
+            <div className="bg-surface rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-ambient border border-border/40 relative overflow-hidden">
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
                   <Navigation className="w-5 h-5" />
@@ -401,8 +401,8 @@ export default function OfferRidePage() {
           </div>
 
           {/* Right Column: Vehicle + Ride Details */}
-          <div className="lg:col-span-4 sticky top-10 flex flex-col gap-8">
-            <div className="bg-surface rounded-3xl p-6 sm:p-8 shadow-ambient border border-border/40">
+          <div className="lg:col-span-4 sticky top-10 flex flex-col gap-6 sm:gap-8">
+            <div className="bg-surface rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-ambient border border-border/40">
               <h3 className="text-xl font-bold tracking-tight mb-5">Vehicle</h3>
               <div className="relative">
                 <select
@@ -436,7 +436,7 @@ export default function OfferRidePage() {
               )}
             </div>
 
-            <div className="bg-surface rounded-3xl p-6 sm:p-8 shadow-ambient border border-border/40">
+            <div className="bg-surface rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-ambient border border-border/40">
               <h3 className="text-xl font-bold tracking-tight mb-6">Ride Parameters</h3>
               <div className="space-y-6">
                 <div>
@@ -474,7 +474,7 @@ export default function OfferRidePage() {
             <button
               type="submit"
               disabled={loading || !source || !destination || !selectedVehicle}
-              className="tap-snappy w-full py-5 rounded-2xl bg-primary text-primary-foreground font-black text-lg tracking-wide hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 transition-all shadow-lg shadow-primary/20"
+              className="tap-snappy w-full py-4 sm:py-5 rounded-2xl bg-primary text-primary-foreground font-black text-lg tracking-wide hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 transition-all shadow-lg shadow-primary/20"
             >
               {loading ? (
                 <Loader2 className="w-6 h-6 animate-spin" />
