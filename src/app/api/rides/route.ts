@@ -21,6 +21,18 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
+    // Block if driver already has an active/scheduled ride
+    const existingRide = await Ride.findOne({
+      driver: userId,
+      status: { $in: ['scheduled', 'active'] },
+    });
+    if (existingRide) {
+      return NextResponse.json(
+        { error: 'You already have an active ride. Cancel or complete it before offering a new one.' },
+        { status: 400 }
+      );
+    }
+
     const body = await req.json();
     const { source, destination, departureTime, availableSeats, vehicleId } = body;
 

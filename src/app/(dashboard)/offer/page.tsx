@@ -24,15 +24,16 @@ interface VehicleData {
   licensePlate: string;
 }
 
-interface MyRide {
+interface ActiveRide {
   _id: string;
-  source: { address: string };
-  destination: { address: string };
+  source: { address: string; coordinates: number[] };
+  destination: { address: string; coordinates: number[] };
   departureTime: string;
   availableSeats: number;
   status: string;
+  costPerKm: number;
   route: { distanceKm: number; estimatedDuration: number };
-  vehicle?: { make: string; model: string; type: string; licensePlate: string };
+  vehicle?: { make: string; model: string; type: string; licensePlate: string; color: string };
 }
 
 export default function OfferRidePage() {
@@ -52,18 +53,24 @@ export default function OfferRidePage() {
   
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [myRides, setMyRides] = useState<MyRide[]>([]);
   const [success, setSuccess] = useState(false);
+  const [activeRide, setActiveRide] = useState<ActiveRide | null>(null);
+  const [loadingRide, setLoadingRide] = useState(true);
 
-  const fetchMyRides = async () => {
+  // Fetch current active ride
+  const fetchActiveRide = async () => {
     try {
       const res = await fetch("/api/rides?mine=true");
       const data = await res.json();
-      if (data.rides) setMyRides(data.rides);
+      if (data.rides) {
+        const current = data.rides.find((r: ActiveRide) => r.status === 'scheduled' || r.status === 'active');
+        setActiveRide(current || null);
+      }
     } catch { }
+    finally { setLoadingRide(false); }
   };
 
-  // Fetch vehicles + my rides on mount
+  // Fetch vehicles + active ride on mount
   useEffect(() => {
     async function fetchVehicles() {
       try {
@@ -79,11 +86,12 @@ export default function OfferRidePage() {
       finally { setLoadingVehicles(false); }
     }
     fetchVehicles();
-    fetchMyRides();
+    fetchActiveRide();
   }, []);
 
   const handleCancelRide = async (rideId: string) => {
-    if (!confirm("Cancel this ride? Passengers will be notified.")) return;
+    if (!confirm("Cancel this ride? This will remove it from the search results.")) return;
+    setLoading(true);
     try {
       const res = await fetch(`/api/rides/${rideId}`, {
         method: "PATCH",
@@ -92,16 +100,17 @@ export default function OfferRidePage() {
       });
       const data = await res.json();
       if (data.success) {
-        setMyRides(prev => prev.map(r => r._id === rideId ? { ...r, status: 'cancelled' } : r));
+        setActiveRide(null);
       } else {
         setError(data.error);
       }
     } catch {
       setError("Failed to cancel ride.");
+    } finally {
+      setLoading(false);
     }
   };
 
-  // When vehicle selection changes, update available seats default
   const handleVehicleChange = (vehicleId: string) => {
     const v = vehicles.find(v => v._id === vehicleId);
     if (v) {
@@ -151,7 +160,7 @@ export default function OfferRidePage() {
       }
       
       setSuccess(true);
-      fetchMyRides();
+      fetchActiveRide();
       setTimeout(() => {
         setSuccess(false);
       }, 3000);
@@ -165,8 +174,17 @@ export default function OfferRidePage() {
 
   const maxAvailableSeats = selectedVehicle ? Math.max(1, selectedVehicle.seats - 1) : 1;
 
-  // Gate: No vehicles → show blocker
-  if (!loadingVehicles && vehicles.length === 0) {
+  // Loading state
+  if (loadingVehicles || loadingRide) {
+    return (
+      <div className="flex items-center justify-center p-20">
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  // Gate: No vehicles
+  if (vehicles.length === 0) {
     return (
       <div className="animate-fade-in-up p-6 md:p-12 max-w-2xl mx-auto">
         <div className="bg-surface rounded-3xl p-10 lg:p-14 shadow-ambient border border-border/40 flex flex-col items-center text-center">
@@ -188,14 +206,115 @@ export default function OfferRidePage() {
     );
   }
 
-  if (loadingVehicles) {
+  // CURRENT ACTIVE RIDE VIEW — driver already has a ride broadcasted
+  if (activeRide) {
+    const isInProgress = activeRide.status === 'active';
     return (
-      <div className="flex items-center justify-center p-20">
-        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+      <div className="animate-fade-in-up p-4 md:p-8 max-w-3xl mx-auto w-full">
+        <div className="mb-8">
+          <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-3 flex items-center gap-4">
+            <div className="w-12 h-12 bg-primary text-primary-foreground rounded-2xl flex items-center justify-center shadow-lg">
+              <Car className="w-6 h-6" />
+            </div>
+            Current Ride
+          </h1>
+          <p className="text-muted-foreground text-lg font-medium">
+            Your ride is live. Passengers can now find and request to join.
+          </p>
+        </div>
+
+        <div className="bg-surface rounded-3xl p-6 sm:p-8 shadow-ambient border border-primary/20">
+          {/* Status Badge */}
+          <div className="flex items-center justify-between mb-6">
+            <span className={`inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-lg ${
+              isInProgress ? 'bg-success/20 text-success-foreground' : 'bg-primary/10 text-primary'
+            }`}>
+              <span className={`w-2 h-2 rounded-full ${isInProgress ? 'bg-green-500 animate-pulse' : 'bg-primary'}`} />
+              {activeRide.status}
+            </span>
+            {activeRide.vehicle && (
+              <span className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                {activeRide.vehicle.type === 'bike' ? <Bike className="w-3.5 h-3.5" /> : <Car className="w-3.5 h-3.5" />}
+                {activeRide.vehicle.color} {activeRide.vehicle.make} {activeRide.vehicle.model} · {activeRide.vehicle.licensePlate}
+              </span>
+            )}
+          </div>
+
+          {/* Route */}
+          <div className="flex items-start gap-3 mb-6">
+            <div className="flex flex-col items-center gap-1 pt-1 shrink-0">
+              <div className="w-3.5 h-3.5 rounded-full bg-primary" />
+              <div className="w-0.5 h-10 bg-border" />
+              <div className="w-3.5 h-3.5 rounded-full bg-foreground" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-base font-bold text-foreground mb-1">{activeRide.source.address || "Origin"}</p>
+              <div className="h-6" />
+              <p className="text-base font-bold text-foreground">{activeRide.destination.address || "Destination"}</p>
+            </div>
+          </div>
+
+          {/* Stats */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+            <div className="bg-background rounded-xl p-3 border border-border/50 text-center">
+              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">Departure</p>
+              <p className="text-sm font-bold">{new Date(activeRide.departureTime).toLocaleString('en-PK', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true })}</p>
+            </div>
+            <div className="bg-background rounded-xl p-3 border border-border/50 text-center">
+              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">Distance</p>
+              <p className="text-sm font-bold">{activeRide.route.distanceKm} km</p>
+            </div>
+            <div className="bg-background rounded-xl p-3 border border-border/50 text-center">
+              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">Seats</p>
+              <p className="text-sm font-bold">{activeRide.availableSeats} available</p>
+            </div>
+            <div className="bg-background rounded-xl p-3 border border-border/50 text-center">
+              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">Cost</p>
+              <p className="text-sm font-bold text-primary">PKR {activeRide.costPerKm}/km</p>
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="flex gap-3">
+            {!isInProgress && (
+              <button
+                onClick={() => handleCancelRide(activeRide._id)}
+                disabled={loading}
+                className="tap-snappy flex-1 py-4 rounded-2xl bg-destructive/10 text-destructive font-bold text-sm hover:bg-destructive/20 flex items-center justify-center gap-2 transition-all border border-destructive/20"
+              >
+                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><XCircle className="w-4 h-4" /> Cancel Ride</>}
+              </button>
+            )}
+            {isInProgress && (
+              <div className="flex-1 py-4 rounded-2xl bg-background border border-border text-center">
+                <p className="text-xs font-bold text-muted-foreground">Ride in progress — cannot cancel</p>
+                <p className="text-[10px] text-muted-foreground mt-1">Use SOS for emergencies (coming soon)</p>
+              </div>
+            )}
+            <Link
+              href="/history"
+              className="tap-snappy px-6 py-4 rounded-2xl bg-background border border-border text-foreground font-bold text-sm hover:border-primary flex items-center justify-center gap-2 transition-all"
+            >
+              <Clock className="w-4 h-4" /> History
+            </Link>
+          </div>
+        </div>
+
+        <AnimatePresence>
+          {error && (
+            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="mt-4">
+              <div className="bg-destructive/10 text-destructive border border-destructive/20 p-4 rounded-2xl flex items-center gap-3 font-semibold text-sm">
+                <AlertCircle className="w-5 h-5 shrink-0" />
+                <p>{error}</p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     );
   }
 
+  // BROADCAST FORM — no active ride
   return (
     <div className="animate-fade-in-up p-4 md:p-8 max-w-5xl mx-auto w-full">
       <div className="mb-10">
@@ -226,13 +345,13 @@ export default function OfferRidePage() {
           <CheckCircle2 className="w-24 h-24 mb-6" />
           <h2 className="text-3xl font-black tracking-tight mb-2">Ride Active!</h2>
           <p className="text-success-foreground/80 font-medium text-lg max-w-sm">
-            Your route has been broadcasted. Redirecting you to the active radar...
+            Your route has been broadcasted. Passengers can now find you.
           </p>
         </motion.div>
       ) : (
         <form onSubmit={handleCreateRide} className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           
-          {/* Left Column: Route Plotting (Maps) */}
+          {/* Left Column: Route Plotting */}
           <div className="lg:col-span-8 flex flex-col gap-8">
             <div className="bg-surface rounded-3xl p-6 sm:p-8 shadow-ambient border border-border/40 relative overflow-hidden">
               <div className="flex items-center gap-3 mb-6">
@@ -244,7 +363,6 @@ export default function OfferRidePage() {
                   <p className="text-muted-foreground text-sm font-medium">Where are you starting from?</p>
                 </div>
               </div>
-              
               <DynamicLocationPicker 
                 onLocationSelect={setSource} 
                 placeholder="Search pickup location (e.g. COMSATS, DHA Phase 2)..."
@@ -261,7 +379,6 @@ export default function OfferRidePage() {
                   <p className="text-muted-foreground text-sm font-medium">Where are you heading?</p>
                 </div>
               </div>
-              
               <DynamicLocationPicker 
                 onLocationSelect={setDestination} 
                 placeholder="Search dropoff location..." 
@@ -271,7 +388,6 @@ export default function OfferRidePage() {
 
           {/* Right Column: Vehicle + Ride Details */}
           <div className="lg:col-span-4 sticky top-10 flex flex-col gap-8">
-            {/* Vehicle Selector */}
             <div className="bg-surface rounded-3xl p-6 sm:p-8 shadow-ambient border border-border/40">
               <h3 className="text-xl font-bold tracking-tight mb-5">Vehicle</h3>
               <div className="relative">
@@ -306,10 +422,8 @@ export default function OfferRidePage() {
               )}
             </div>
 
-            {/* Ride Parameters */}
             <div className="bg-surface rounded-3xl p-6 sm:p-8 shadow-ambient border border-border/40">
               <h3 className="text-xl font-bold tracking-tight mb-6">Ride Parameters</h3>
-              
               <div className="space-y-6">
                 <div>
                   <label className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-2 flex items-center gap-2">
@@ -323,7 +437,6 @@ export default function OfferRidePage() {
                     required
                   />
                 </div>
-                
                 <div>
                   <label className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-2 flex items-center gap-2">
                     <Users className="w-4 h-4" /> Passenger Seats
@@ -358,63 +471,6 @@ export default function OfferRidePage() {
           </div>
 
         </form>
-      )}
-
-      {/* My Rides Section */}
-      {myRides.length > 0 && (
-        <div className="mt-12">
-          <h2 className="text-2xl font-bold tracking-tight mb-6 flex items-center gap-3">
-            <div className="w-9 h-9 bg-background rounded-xl flex items-center justify-center border border-border">
-              <Route className="w-4 h-4" />
-            </div>
-            My Rides
-          </h2>
-
-          <div className="space-y-3">
-            {myRides.map((ride) => {
-              const isActive = ride.status === 'scheduled' || ride.status === 'active';
-              return (
-                <div key={ride._id} className={`bg-surface rounded-2xl p-4 sm:p-5 shadow-ambient border transition-all ${isActive ? 'border-primary/20' : 'border-border/40 opacity-60'}`}>
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
-                          ride.status === 'scheduled' ? 'bg-primary/10 text-primary' :
-                          ride.status === 'active' ? 'bg-success/20 text-success-foreground' :
-                          ride.status === 'cancelled' ? 'bg-destructive/10 text-destructive' :
-                          'bg-background text-muted-foreground'
-                        }`}>
-                          {ride.status}
-                        </span>
-                        {ride.vehicle && (
-                          <span className="text-[10px] font-medium text-muted-foreground">
-                            {ride.vehicle.make} {ride.vehicle.model} · {ride.vehicle.licensePlate}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-sm font-semibold truncate">{ride.source.address || 'Origin'}</p>
-                      <p className="text-xs text-muted-foreground font-medium">→ {ride.destination.address || 'Destination'}</p>
-                      <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground font-medium">
-                        <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" /> {new Date(ride.departureTime).toLocaleString('en-PK', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true })}</span>
-                        <span>{ride.availableSeats} seat{ride.availableSeats !== 1 ? 's' : ''}</span>
-                        <span>{ride.route.distanceKm} km</span>
-                      </div>
-                    </div>
-
-                    {isActive && (
-                      <button
-                        onClick={() => handleCancelRide(ride._id)}
-                        className="tap-snappy shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-destructive/10 text-destructive text-xs font-bold hover:bg-destructive/20 transition-colors"
-                      >
-                        <XCircle className="w-3.5 h-3.5" /> Cancel
-                      </button>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
       )}
     </div>
   );

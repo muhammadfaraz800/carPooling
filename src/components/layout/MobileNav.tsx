@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { Map, PlusCircle, User } from "lucide-react";
+import { Map, PlusCircle, User, Clock } from "lucide-react";
 
 export default function MobileNav() {
   const pathname = usePathname();
@@ -11,6 +11,7 @@ export default function MobileNav() {
   const navItems = [
     { href: "/rides", label: "Find", icon: Map },
     { href: "/offer", label: "Offer", icon: PlusCircle },
+    { href: "/history", label: "History", icon: Clock },
     { href: "/profile", label: "Profile", icon: User },
   ];
 

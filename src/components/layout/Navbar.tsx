@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { motion } from "framer-motion";
-import { Car, User, LogOut, Map, PlusCircle } from "lucide-react";
+import { Car, User, LogOut, Map, PlusCircle, Clock } from "lucide-react";
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -12,6 +12,7 @@ export default function Sidebar() {
   const navItems = [
     { href: "/rides", label: "Find Rides", icon: Map },
     { href: "/offer", label: "Offer a Ride", icon: PlusCircle },
+    { href: "/history", label: "Ride History", icon: Clock },
     { href: "/profile", label: "Profile", icon: User },
   ];
 
