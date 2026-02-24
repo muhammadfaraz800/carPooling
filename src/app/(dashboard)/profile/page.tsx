@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useSession } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import { motion, AnimatePresence } from "framer-motion";
-import { User, ShieldCheck, Car, Loader2, Save, X, Edit2, Bike, Palette, Calendar, Hash, Fuel, Users, Trash2, Plus } from "lucide-react";
+import { User, ShieldCheck, Car, Loader2, Save, X, Edit2, Bike, Palette, Calendar, Hash, Fuel, Users, Trash2, Plus, LogOut } from "lucide-react";
 
 interface VehicleData {
   _id?: string;
@@ -299,6 +299,20 @@ export default function ProfilePage() {
             </div>
           )}
         </div>
+      </div>
+
+      {/* Logout Action */}
+      <div className="mt-8 flex justify-center">
+        <button 
+          onClick={async () => {
+            await signOut({ redirect: false });
+            window.location.href = "/login";
+          }} 
+          className="tap-snappy flex items-center gap-2 px-6 py-3 rounded-xl bg-destructive/10 text-destructive font-bold text-sm hover:bg-destructive/20 transition-colors"
+        >
+          <LogOut className="w-4 h-4" />
+          Log Out
+        </button>
       </div>
 
       {/* Vehicle Form Modal */}

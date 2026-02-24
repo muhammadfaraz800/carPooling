@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { Map, PlusCircle, User, Clock, LogOut } from "lucide-react";
-import { signOut } from "next-auth/react";
+import { Map, PlusCircle, User, Clock } from "lucide-react";
 
 export default function MobileNav() {
   const pathname = usePathname();
@@ -37,15 +36,6 @@ export default function MobileNav() {
             </Link>
           );
         })}
-        <button
-          onClick={() => signOut({ callbackUrl: "/login" })}
-          className="relative flex-1 py-3 tap-snappy flex flex-col items-center justify-center gap-1 z-10 w-full"
-        >
-          <LogOut className="w-5 h-5 relative z-10 text-muted-foreground" />
-          <span className="text-[10px] font-bold relative z-10 text-muted-foreground">
-            Logout
-          </span>
-        </button>
       </div>
     </div>
   );
