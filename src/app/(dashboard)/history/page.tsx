@@ -55,13 +55,13 @@ export default function HistoryPage() {
   return (
     <div className="animate-fade-in-up p-4 sm:p-6 md:p-8 max-w-4xl mx-auto w-full">
       <header className="mb-8 sm:mb-10">
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-2 sm:mb-3 flex items-center gap-3 sm:gap-4">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mb-2 sm:mb-3 flex items-center gap-3 sm:gap-4">
           <div className="w-10 h-10 sm:w-12 sm:h-12 bg-background rounded-xl sm:rounded-2xl flex items-center justify-center shadow-sm border border-border shrink-0">
             <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-foreground" />
           </div>
           Ride History
         </h1>
-        <p className="text-muted-foreground font-medium text-lg">
+        <p className="text-muted-foreground font-medium text-sm sm:text-base">
           All your past rides — completed and cancelled.
         </p>
       </header>
@@ -114,13 +114,13 @@ export default function HistoryPage() {
                 </div>
 
                 {/* Route */}
-                <div className="flex items-start gap-2.5 mb-3 w-full">
+                <div className="flex items-start gap-2.5 mb-3">
                   <div className="flex flex-col items-center gap-0.5 pt-1 shrink-0">
                     <div className="w-2.5 h-2.5 rounded-full bg-primary" />
                     <div className="w-0.5 h-5 bg-border" />
                     <div className="w-2.5 h-2.5 rounded-full bg-foreground" />
                   </div>
-                  <div className="flex-1 min-w-0 w-full overflow-hidden">
+                  <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold truncate">{ride.source.address || "Origin"}</p>
                     <div className="h-2" />
                     <p className="text-sm font-semibold truncate">{ride.destination.address || "Destination"}</p>

@@ -20,7 +20,7 @@ export default async function DashboardLayout({
       <Sidebar />
 
       {/* Main Content Wrapper */}
-      <main className="flex-1 md:ml-[260px] pb-32 md:pb-0 relative min-h-screen">
+      <main className="flex-1 min-w-0 md:ml-[260px] pb-32 md:pb-0 relative min-h-screen">
         {children}
       </main>
 

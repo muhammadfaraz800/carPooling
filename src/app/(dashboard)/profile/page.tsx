@@ -141,8 +141,8 @@ export default function ProfilePage() {
     <div className="animate-fade-in-up p-4 sm:p-6 md:p-8 max-w-4xl mx-auto w-full">
       
       <header className="mb-8 sm:mb-10">
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-2 sm:mb-3">Profile</h1>
-        <p className="text-muted-foreground font-medium text-base sm:text-lg">Manage your personal information and vehicles.</p>
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mb-2 sm:mb-3">Profile</h1>
+        <p className="text-muted-foreground font-medium text-sm sm:text-base">Manage your personal information and vehicles.</p>
       </header>
 
       <AnimatePresence>
