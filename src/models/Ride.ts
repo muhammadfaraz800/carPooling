@@ -2,14 +2,16 @@ import mongoose, { Schema } from 'mongoose';
 
 const LocationSubSchema = new Schema(
   {
-    address: { type: String, required: true },
-    coordinates: {
-      type: { type: String, enum: ['Point'], default: 'Point' },
-      coordinates: {
-        type: [Number], // [longitude, latitude]
-        required: true,
-      },
+    type: {
+      type: String,
+      enum: ['Point'],
+      default: 'Point',
     },
+    coordinates: {
+      type: [Number], // [longitude, latitude]
+      required: true,
+    },
+    address: { type: String, default: '' },
   },
   { _id: false }
 );
